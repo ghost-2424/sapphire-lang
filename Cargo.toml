@@ -1,0 +1,14 @@
+[package]
+name = "sapphire"
+version = "0.1.0"
+edition = "2021"
+description = "Sapphire (.sph) — lenguaje de programación que combina seguridad estilo Rust con expresividad estilo Ruby"
+authors = ["Janiel Febles"]
+
+[[bin]]
+name = "sapphire"
+path = "src/main.rs"
+
+[lib]
+name = "sapphire"
+path = "src/lib.rs"

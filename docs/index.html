@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="Sapphire (.sph): un lenguaje de programación moderno, rápido y súper fácil de aprender. La claridad de Rust con la expresividad de Ruby. Pruébalo en vivo en el playground." />
+<meta name="theme-color" content="#070B16" />
+<title>Sapphire (.sph) — Programar nunca fue tan claro</title>
+<link rel="icon" type="image/jpeg" href="./sapphire-logo.jpg" />
+<style>
+  :root {
+    --bg: #070B16;
+    --bg-2: #0B1020;
+    --card: rgba(17, 25, 48, 0.62);
+    --card-solid: #0F1629;
+    --border: rgba(96, 140, 255, 0.16);
+    --border-strong: rgba(96, 165, 250, 0.38);
+    --text: #E6ECF8;
+    --muted: #9AA7C2;
+    --blue: #2563EB;
+    --blue-2: #3B82F6;
+    --cyan: #38BDF8;
+    --green: #34D399;
+    --red: #FB7185;
+    --amber: #FBBF24;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: "";
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(37, 99, 235, 0.28), transparent 60%),
+      radial-gradient(700px 420px at 90% 5%, rgba(56, 189, 248, 0.16), transparent 60%),
+      radial-gradient(800px 600px at 50% 110%, rgba(37, 99, 235, 0.14), transparent 60%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 50%, var(--bg) 100%);
+  }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  img { max-width: 100%; display: block; }
+  .container { width: min(1140px, 100% - 40px); margin: 0 auto; }
+
+  /* Navbar */
+  .nav {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    background: rgba(7, 11, 22, 0.72);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; font-size: 1.15rem; letter-spacing: 0.2px; }
+  .brand:hover { text-decoration: none; }
+  .brand img { width: 36px; height: 36px; border-radius: 10px; box-shadow: 0 0 0 1px var(--border-strong), 0 0 22px rgba(37, 99, 235, 0.45); }
+  .brand span small { color: var(--cyan); font-family: var(--mono); font-weight: 500; font-size: 0.8rem; margin-left: 4px; }
+  .nav-links { display: flex; align-items: center; gap: 6px; }
+  .nav-links a.link { color: var(--muted); padding: 8px 12px; border-radius: 10px; font-weight: 500; }
+  .nav-links a.link:hover { color: var(--text); background: rgba(255,255,255,0.05); text-decoration: none; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px 18px; border-radius: 12px; font-weight: 600; font-size: 0.95rem;
+    border: 1px solid transparent; cursor: pointer; transition: transform .15s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease;
+    font-family: inherit; line-height: 1.2; white-space: nowrap;
+  }
+  .btn:hover { text-decoration: none; transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn-primary { background: linear-gradient(135deg, var(--blue), #1D4ED8 60%, #0EA5E9); color: #fff; box-shadow: 0 8px 28px rgba(37, 99, 235, 0.45); }
+  .btn-primary:hover { box-shadow: 0 10px 34px rgba(56, 189, 248, 0.45); }
+  .btn-ghost { background: rgba(255,255,255,0.04); color: var(--text); border-color: var(--border-strong); }
+  .btn-ghost:hover { background: rgba(56, 189, 248, 0.10); border-color: var(--cyan); }
+  .btn-sm { padding: 8px 14px; font-size: 0.88rem; border-radius: 10px; }
+  .menu-toggle { display: none; background: none; border: 1px solid var(--border-strong); color: var(--text); border-radius: 10px; padding: 6px 10px; font-size: 1.1rem; cursor: pointer; }
+
+  /* Hero */
+  .hero { padding: 84px 0 56px; text-align: center; position: relative; }
+  .hero-logo {
+    width: 150px; height: 150px; margin: 0 auto 26px; border-radius: 34px;
+    box-shadow: 0 0 0 1px rgba(96,165,250,.35), 0 20px 70px rgba(37, 99, 235, 0.55), 0 0 120px rgba(56, 189, 248, 0.25);
+    animation: float 6s ease-in-out infinite;
+  }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @media (prefers-reduced-motion: reduce) { .hero-logo { animation: none; } html { scroll-behavior: auto; } }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 0.85rem;
+    color: var(--cyan); border: 1px solid var(--border-strong); background: rgba(37,99,235,.12);
+    padding: 6px 14px; border-radius: 999px; margin-bottom: 20px;
+  }
+  h1 {
+    font-size: clamp(2.3rem, 6vw, 4.2rem); line-height: 1.08; margin: 0 0 18px; letter-spacing: -0.02em; font-weight: 800;
+  }
+  h1 .grad { background: linear-gradient(90deg, #93C5FD, var(--cyan) 50%, #A5B4FC); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p.sub { max-width: 720px; margin: 0 auto 32px; color: var(--muted); font-size: clamp(1.02rem, 2vw, 1.2rem); }
+  .hero p.sub strong { color: var(--text); font-weight: 600; }
+  .cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .cta .btn { padding: 13px 24px; font-size: 1rem; }
+  .badges { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 34px; }
+  .badge {
+    font-family: var(--mono); font-size: 0.82rem; color: #CFE3FF; padding: 6px 12px; border-radius: 999px;
+    background: var(--card); border: 1px solid var(--border); backdrop-filter: blur(8px);
+  }
+  .badge b { color: var(--cyan); font-weight: 600; }
+
+  /* Sections */
+  section.block { padding: 72px 0; }
+  .section-head { text-align: center; max-width: 680px; margin: 0 auto 40px; }
+  .section-head h2 { font-size: clamp(1.7rem, 4vw, 2.4rem); margin: 0 0 10px; letter-spacing: -0.01em; }
+  .section-head p { color: var(--muted); margin: 0; }
+  .kicker { font-family: var(--mono); color: var(--cyan); font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
+
+  /* Playground */
+  .pg {
+    border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden;
+    background: rgba(11, 16, 32, 0.85); box-shadow: 0 30px 80px rgba(0,0,0,.45), 0 0 60px rgba(37,99,235,.15);
+  }
+  .pg-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--border); background: rgba(15, 22, 41, 0.9); flex-wrap: wrap; }
+  .dots { display: flex; gap: 7px; }
+  .dots i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  .dots i:nth-child(1) { background: #F87171; } .dots i:nth-child(2) { background: #FBBF24; } .dots i:nth-child(3) { background: #34D399; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab {
+    font-family: inherit; font-size: 0.88rem; font-weight: 600; color: var(--muted); background: transparent;
+    border: 1px solid transparent; padding: 7px 13px; border-radius: 10px; cursor: pointer; transition: all .15s ease;
+  }
+  .tab:hover { color: var(--text); background: rgba(255,255,255,.05); }
+  .tab[aria-selected="true"] { color: #fff; background: rgba(37, 99, 235, 0.28); border-color: var(--border-strong); box-shadow: inset 0 0 0 1px rgba(56,189,248,.15); }
+  .pg-file { font-family: var(--mono); font-size: 0.82rem; color: var(--muted); }
+  .pg-body { display: grid; grid-template-columns: 1.15fr 1fr; min-height: 420px; }
+  .pane { display: flex; flex-direction: column; min-width: 0; }
+  .pane + .pane { border-left: 1px solid var(--border); }
+  .pane-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; font-size: 0.8rem; color: var(--muted); font-family: var(--mono); border-bottom: 1px solid var(--border); background: rgba(7,11,22,.5); }
+  .editor-wrap { display: flex; flex: 1; position: relative; background: #080C18; }
+  .gutter {
+    margin: 0; padding: 16px 10px 16px 14px; text-align: right; color: #3F4C6B; font-family: var(--mono); font-size: 14px; line-height: 1.6;
+    user-select: none; overflow: hidden; border-right: 1px solid rgba(96,140,255,.08); min-width: 46px; white-space: pre;
+  }
+  #editor {
+    flex: 1; width: 100%; min-height: 380px; resize: vertical; border: 0; outline: none; background: transparent; color: #DCE6FA;
+    font-family: var(--mono); font-size: 14px; line-height: 1.6; padding: 16px 16px; tab-size: 4; white-space: pre; overflow: auto;
+    caret-color: var(--cyan);
+  }
+  #editor:focus { box-shadow: inset 0 0 0 1px rgba(56,189,248,.25); }
+  .console {
+    flex: 1; margin: 0; padding: 16px; font-family: var(--mono); font-size: 14px; line-height: 1.6; white-space: pre-wrap; word-break: break-word;
+    overflow: auto; background: #060912; color: #CFE8D8; min-height: 380px;
+  }
+  .console .err { color: var(--red); }
+  .console .hint { color: var(--amber); }
+  .console .meta { color: #5E6C8C; }
+  .console .ok { color: var(--green); }
+  .pg-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-top: 1px solid var(--border); background: rgba(15, 22, 41, 0.9); flex-wrap: wrap; }
+  .pg-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .status { font-family: var(--mono); font-size: 0.82rem; color: var(--muted); }
+  .status.ok { color: var(--green); } .status.err { color: var(--red); }
+  .shortcut { color: #5E6C8C; font-family: var(--mono); font-size: 0.78rem; }
+  .pg-note { text-align: center; color: var(--muted); font-size: 0.9rem; margin-top: 16px; }
+
+  /* Features */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 26px 24px;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+  }
+  .card:hover { transform: translateY(-4px); border-color: var(--border-strong); box-shadow: 0 18px 40px rgba(0,0,0,.35), 0 0 30px rgba(37,99,235,.18); }
+  .icon {
+    width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; font-size: 1.35rem; margin-bottom: 16px;
+    background: linear-gradient(135deg, rgba(37,99,235,.35), rgba(56,189,248,.18)); border: 1px solid var(--border-strong);
+  }
+  .card h3 { margin: 0 0 8px; font-size: 1.12rem; }
+  .card p { margin: 0; color: var(--muted); font-size: 0.96rem; }
+  .card code { font-family: var(--mono); color: var(--cyan); font-size: 0.88em; background: rgba(56,189,248,.08); padding: 1px 6px; border-radius: 6px; }
+
+  /* Install */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .step { position: relative; }
+  .step-num {
+    display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; font-weight: 700; font-family: var(--mono);
+    background: linear-gradient(135deg, var(--blue), var(--cyan)); color: #fff; margin-bottom: 12px; box-shadow: 0 6px 18px rgba(37,99,235,.45);
+  }
+  .cmd {
+    display: flex; align-items: center; gap: 8px; margin-top: 14px; background: #060912; border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 10px 10px 14px;
+  }
+  .cmd code { flex: 1; font-family: var(--mono); font-size: 0.84rem; color: #CFE3FF; overflow-x: auto; white-space: nowrap; }
+  .cmd code::before { content: "$ "; color: var(--cyan); }
+  .copy-btn { flex: none; background: rgba(255,255,255,.05); color: var(--muted); border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px; font-size: 0.78rem; cursor: pointer; font-family: inherit; }
+  .copy-btn:hover { color: var(--text); border-color: var(--cyan); }
+  .install-note { text-align: center; color: var(--muted); margin-top: 26px; font-size: 0.95rem; }
+  .install-note code { font-family: var(--mono); color: var(--cyan); }
+
+  /* Footer */
+  footer { border-top: 1px solid var(--border); padding: 40px 0; margin-top: 30px; background: rgba(7,11,22,.6); }
+  .foot { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+  .foot-brand { display: flex; align-items: center; gap: 12px; }
+  .foot-brand img { width: 40px; height: 40px; border-radius: 11px; }
+  .foot small { display: block; color: var(--muted); }
+  .foot-links { display: flex; gap: 18px; flex-wrap: wrap; }
+  .foot-links a { color: var(--muted); }
+  .foot-links a:hover { color: var(--cyan); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+    background: #0F1A33; border: 1px solid var(--border-strong); color: var(--text); padding: 10px 18px; border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.5); transition: all .25s ease; z-index: 100; font-size: 0.92rem;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 900px) {
+    .grid, .steps { grid-template-columns: repeat(2, 1fr); }
+    .pg-body { grid-template-columns: 1fr; }
+    .pane + .pane { border-left: 0; border-top: 1px solid var(--border); }
+    #editor, .console { min-height: 300px; }
+  }
+  @media (max-width: 680px) {
+    .container { width: min(1140px, 100% - 28px); }
+    .grid, .steps { grid-template-columns: 1fr; }
+    .menu-toggle { display: inline-flex; }
+    .nav-links { display: none; position: absolute; top: 68px; left: 0; right: 0; flex-direction: column; align-items: stretch; padding: 12px 16px 16px; background: rgba(7,11,22,.97); border-bottom: 1px solid var(--border); }
+    .nav-links.open { display: flex; }
+    .nav-links a.link { padding: 12px; }
+    .hero { padding: 56px 0 40px; }
+    .hero-logo { width: 118px; height: 118px; border-radius: 28px; }
+    section.block { padding: 52px 0; }
+    .pg-top { justify-content: center; }
+    .pg-file { display: none; }
+    .cta .btn { width: 100%; }
+  }
+</style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#inicio" aria-label="Sapphire, inicio">
+        <img src="./sapphire-logo.jpg" alt="Logo de Sapphire" width="36" height="36" />
+        <span>Sapphire <small>.sph</small></span>
+      </a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="navLinks">☰</button>
+      <nav class="nav-links" id="navLinks" aria-label="Navegación principal">
+        <a class="link" href="#ventajas">Ventajas</a>
+        <a class="link" href="#playground">Playground</a>
+        <a class="link" href="#instalar">Instalar</a>
+        <a class="btn btn-ghost btn-sm" href="https://github.com/janiel2424/sapphire-lang" target="_blank" rel="noopener">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="container">
+        <img class="hero-logo" src="./sapphire-logo.jpg" alt="Emblema oficial de Sapphire" width="150" height="150" />
+        <div class="eyebrow">💎 Sapphire v0.1.0 · archivos .sph</div>
+        <h1>Programar nunca fue <span class="grad">tan claro.</span></h1>
+        <p class="sub">
+          <strong>Sapphire</strong> combina la claridad de <strong>Rust</strong> con la expresividad de <strong>Ruby</strong>,
+          en un binario rápido escrito en Rust y con <strong>cero dependencias</strong>.
+          Y cuando algo sale mal, te lo explica con <strong>mensajes de error en español</strong> que te enseñan a arreglarlo.
+        </p>
+        <div class="cta">
+          <a class="btn btn-primary" href="#playground">Probar en el Playground ▶</a>
+          <a class="btn btn-ghost" href="https://github.com/janiel2424/sapphire-lang" target="_blank" rel="noopener">Ver en GitHub</a>
+        </div>
+        <div class="badges" aria-label="Datos rápidos">
+          <span class="badge"><b>v0.1.0</b></span>
+          <span class="badge">Licencia <b>MIT</b></span>
+          <span class="badge">Hecho en <b>Rust</b></span>
+          <span class="badge"><b>0</b> dependencias</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="playground">
+      <div class="container">
+        <div class="section-head">
+          <div class="kicker">Playground en vivo</div>
+          <h2>Prueba Sapphire sin instalar nada</h2>
+          <p>Elige un ejemplo o escribe tu propio código y presiona <strong>Ejecutar ▶</strong>. Todo corre dentro de tu navegador.</p>
+        </div>
+
+        <div class="pg">
+          <div class="pg-top">
+            <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="tabs" role="tablist" aria-label="Ejemplos de Sapphire">
+              <button class="tab" role="tab" data-example="principiante" aria-selected="true">Principiante</button>
+              <button class="tab" role="tab" data-example="pipelines" aria-selected="false">Pipelines</button>
+              <button class="tab" role="tab" data-example="bucles" aria-selected="false">Bucles .times</button>
+              <button class="tab" role="tab" data-example="funciones" aria-selected="false">Funciones</button>
+            </div>
+            <div class="pg-file" id="pgFile">principiante.sph</div>
+          </div>
+          <div class="pg-body">
+            <div class="pane">
+              <div class="pane-head"><span>📝 editor · .sph</span><span id="lineCount"></span></div>
+              <div class="editor-wrap">
+                <pre class="gutter" id="gutter" aria-hidden="true">1</pre>
+                <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Editor de código Sapphire"></textarea>
+              </div>
+            </div>
+            <div class="pane">
+              <div class="pane-head"><span>🖥️ consola</span><span>salida</span></div>
+              <pre class="console" id="console" aria-live="polite"></pre>
+            </div>
+          </div>
+          <div class="pg-bottom">
+            <div class="pg-actions">
+              <button class="btn btn-primary btn-sm" id="runBtn">Ejecutar ▶</button>
+              <button class="btn btn-ghost btn-sm" id="clearBtn">Limpiar</button>
+              <button class="btn btn-ghost btn-sm" id="copyBtn">Copiar</button>
+            </div>
+            <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap;">
+              <span class="shortcut">Ctrl/Cmd + Enter para ejecutar</span>
+              <span class="status" id="status">Listo</span>
+            </div>
+          </div>
+        </div>
+        <p class="pg-note">El playground es una versión ligera de Sapphire para aprender lo básico: variables, textos, listas, condiciones, bucles, funciones y pipelines. Para usar todo el lenguaje (structs, enums, <code>match</code>…) instálalo en tu computadora.</p>
+      </div>
+    </section>
+
+    <section class="block" id="ventajas">
+      <div class="container">
+        <div class="section-head">
+          <div class="kicker">¿Por qué Sapphire?</div>
+          <h2>Ventajas de Sapphire</h2>
+          <p>Diseñado para que programar se sienta natural desde el día uno, sin sacrificar estructura ni herramientas modernas.</p>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <div class="icon" aria-hidden="true">🌱</div>
+            <h3>Fácil desde el día 1</h3>
+            <p>Sin puntos y comas obligatorios, sin código repetitivo y sin sintaxis intimidante. Comandos directos como <code>say("Hola")</code> y tipos opcionales: empieza libre y agrega tipos cuando los necesites.</p>
+          </article>
+          <article class="card">
+            <div class="icon" aria-hidden="true">💬</div>
+            <h3>Errores claros en español</h3>
+            <p>En vez de mensajes crípticos en inglés, Sapphire señala la línea y la columna exactas y te da una pista práctica en español de cómo arreglarlo.</p>
+          </article>
+          <article class="card">
+            <div class="icon" aria-hidden="true">🦀💎</div>
+            <h3>Estilo Rust + Ruby</h3>
+            <p>Interpolación limpia con <code>"Hola, #{nombre}!"</code>, métodos expresivos como <code>.times</code>, <code>.map</code> y <code>.filter</code>, y el operador pipeline <code>|&gt;</code> para leer datos de izquierda a derecha.</p>
+          </article>
+          <article class="card">
+            <div class="icon" aria-hidden="true">⚡</div>
+            <h3>Rápido y sin dependencias</h3>
+            <p>Compilado a un único binario nativo en Rust con <code>0</code> crates externos: se instala y corre en segundos en cualquier máquina.</p>
+          </article>
+          <article class="card">
+            <div class="icon" aria-hidden="true">🎓</div>
+            <h3>REPL con <code>:tutorial</code></h3>
+            <p>Abre la consola interactiva de Sapphire y escribe <code>:tutorial</code> para aprender paso a paso sin salir de la terminal.</p>
+          </article>
+          <article class="card">
+            <div class="icon" aria-hidden="true">🔓</div>
+            <h3>100% Open Source MIT</h3>
+            <p>Código abierto bajo licencia MIT: puedes usarlo, estudiarlo, modificarlo y compartirlo libremente. ¡Las contribuciones son bienvenidas!</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="instalar">
+      <div class="container">
+        <div class="section-head">
+          <div class="kicker">Empieza hoy</div>
+          <h2>Instalación en 3 pasos</h2>
+          <p>Solo necesitas <a href="https://rustup.rs/" target="_blank" rel="noopener">Rust / Cargo</a> instalado.</p>
+        </div>
+        <div class="steps">
+          <article class="card step">
+            <span class="step-num">1</span>
+            <h3>Descarga el código</h3>
+            <p>Clona el repositorio oficial de Sapphire desde GitHub.</p>
+            <div class="cmd"><code>git clone https://github.com/janiel2424/sapphire-lang.git</code><button class="copy-btn" data-copy="git clone https://github.com/janiel2424/sapphire-lang.git">Copiar</button></div>
+          </article>
+          <article class="card step">
+            <span class="step-num">2</span>
+            <h3>Compílalo</h3>
+            <p>Entra a la carpeta <code>sapphire-lang</code> y compila la versión optimizada.</p>
+            <div class="cmd"><code>cargo build --release</code><button class="copy-btn" data-copy="cargo build --release">Copiar</button></div>
+          </article>
+          <article class="card step">
+            <span class="step-num">3</span>
+            <h3>Abre el REPL</h3>
+            <p>Inicia la consola interactiva y escribe <code>:tutorial</code> para empezar.</p>
+            <div class="cmd"><code>./target/release/sapphire repl</code><button class="copy-btn" data-copy="./target/release/sapphire repl">Copiar</button></div>
+          </article>
+        </div>
+        <p class="install-note">Para ejecutar un archivo usa <code>./target/release/sapphire run examples/principiante.sph</code></p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot">
+      <div class="foot-brand">
+        <img src="./sapphire-logo.jpg" alt="Logo de Sapphire" width="40" height="40" />
+        <div>
+          <strong>Sapphire (.sph)</strong>
+          <small>© 2026 Sapphire Contributors · Licencia MIT</small>
+        </div>
+      </div>
+      <div class="foot-links">
+        <a href="https://github.com/janiel2424/sapphire-lang" target="_blank" rel="noopener">Repositorio en GitHub</a>
+        <a href="https://github.com/janiel2424/sapphire-lang/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Cómo contribuir</a>
+        <a href="https://github.com/janiel2424/sapphire-lang/blob/main/LICENSE" target="_blank" rel="noopener">Licencia MIT</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script id="sapphire-interpreter">
+/* ============================================================
+ * Mini-intérprete de Sapphire (.sph) en JavaScript puro.
+ * Subconjunto educativo: comentarios, let / let mut, textos con
+ * interpolación #{...}, números, booleanos, listas, operadores,
+ * say(), if/else, fn, return, .times, pipelines |> y métodos.
+ * ============================================================ */
+(function (global) {
+  "use strict";
+
+  class SphError extends Error {
+    constructor(kind, message, line, col, hint) {
+      super(message);
+      this.kind = kind;
+      this.line = line || 1;
+      this.col = col || 1;
+      this.hint = hint || null;
+    }
+  }
+
+  const KEYWORDS = new Set(["let", "mut", "fn", "if", "else", "return", "true", "false", "nil", "while", "for", "in", "break", "continue"]);
+
+  // ---------------- Lexer ----------------
+  function lex(src) {
+    const toks = [];
+    let i = 0, line = 1, col = 1;
+    const n = src.length;
+    const push = (type, value, l, c) => toks.push({ type, value, line: l, col: c });
+    const adv = () => { const ch = src[i++]; if (ch === "\n") { line++; col = 1; } else { col++; } return ch; };
+
+    while (i < n) {
+      const ch = src[i];
+      if (ch === " " || ch === "\t" || ch === "\r") { adv(); continue; }
+      if (ch === "\n" || ch === ";") { const l = line, c = col; adv(); push("nl", "\n", l, c); continue; }
+      if (ch === "/" && src[i + 1] === "/") { while (i < n && src[i] !== "\n") adv(); continue; }
+      const l = line, c = col;
+      if (/[0-9]/.test(ch)) {
+        let s = "";
+        while (i < n && /[0-9_]/.test(src[i])) s += adv();
+        let isFloat = false;
+        if (src[i] === "." && /[0-9]/.test(src[i + 1] || "")) { isFloat = true; s += adv(); while (i < n && /[0-9_]/.test(src[i])) s += adv(); }
+        s = s.replace(/_/g, "");
+        push("num", isFloat ? { v: parseFloat(s), f: true } : { v: parseInt(s, 10), f: false }, l, c);
+        continue;
+      }
+      if (/[A-Za-z_áéíóúñÁÉÍÓÚÑ]/.test(ch)) {
+        let s = "";
+        while (i < n && /[A-Za-z0-9_áéíóúñÁÉÍÓÚÑ]/.test(src[i])) s += adv();
+        push(KEYWORDS.has(s) ? "kw" : "ident", s, l, c);
+        continue;
+      }
+      if (ch === '"') {
+        adv();
+        const parts = [];
+        let buf = "";
+        while (true) {
+          if (i >= n || src[i] === "\n") throw new SphError("LexError", 'falta cerrar las comillas " del texto', l, c, 'revisa que el texto empiece y termine con "');
+          const d = src[i];
+          if (d === '"') { adv(); break; }
+          if (d === "\\") {
+            adv();
+            const e = adv();
+            buf += ({ n: "\n", t: "\t", r: "\r", '"': '"', "\\": "\\", "#": "#" })[e] ?? e;
+            continue;
+          }
+          if (d === "#" && src[i + 1] === "{") {
+            adv(); adv();
+            if (buf) { parts.push({ str: buf }); buf = ""; }
+            const el = line, ec = col;
+            let expr = "", depth = 1, inStr = false;
+            while (i < n) {
+              const e = src[i];
+              if (inStr) {
+                expr += adv();
+                if (e === "\\" && i < n) { expr += adv(); continue; }
+                if (e === '"') inStr = false;
+                continue;
+              }
+              if (e === '"') { inStr = true; expr += adv(); continue; }
+              if (e === "{") depth++;
+              if (e === "}") { depth--; if (depth === 0) { adv(); break; } }
+              if (e === "\n") throw new SphError("LexError", "la interpolación #{...} no se cerró", el, ec, "cierra la expresión con }");
+              expr += adv();
+            }
+            if (depth !== 0) throw new SphError("LexError", "la interpolación #{...} no se cerró", el, ec, "cierra la expresión con }");
+            parts.push({ expr, line: el, col: ec });
+            continue;
+          }
+          buf += adv();
+        }
+        if (buf || parts.length === 0) parts.push({ str: buf });
+        push("str", parts, l, c);
+        continue;
+      }
+      const two = src.substr(i, 2);
+      if (["==", "!=", "<=", ">=", "&&", "||", "|>", "+=", "-=", "*=", "/=", "->"].includes(two)) { adv(); adv(); push("op", two, l, c); continue; }
+      if ("+-*/%<>=!()[]{}.,|:".includes(ch)) { adv(); push("op", ch, l, c); continue; }
+      throw new SphError("LexError", "no reconozco el símbolo '" + ch + "'", l, c, "revisa si sobra ese carácter");
+    }
+    push("eof", null, line, col);
+    return toks;
+  }
+
+  // ---------------- Parser ----------------
+  class Parser {
+    constructor(toks) { this.t = toks; this.p = 0; }
+    peek(k) { return this.t[Math.min(this.p + (k || 0), this.t.length - 1)]; }
+    next() { return this.t[this.p++]; }
+    is(type, value) { const t = this.peek(); return t.type === type && (value === undefined || t.value === value); }
+    isOp(v) { return this.is("op", v); }
+    acceptOp(v) { if (this.isOp(v)) { this.next(); return true; } return false; }
+    acceptKw(v) { if (this.is("kw", v)) { this.next(); return true; } return false; }
+    skipNl() { while (this.peek().type === "nl") this.next(); }
+    err(msg, tok, hint) { tok = tok || this.peek(); throw new SphError("SyntaxError", msg, tok.line, tok.col, hint); }
+    expectOp(v, hint) { if (!this.acceptOp(v)) this.err("esperaba '" + v + "' pero encontré " + this.describe(this.peek()), null, hint); }
+    describe(t) {
+      if (t.type === "eof") return "el final del archivo";
+      if (t.type === "nl") return "el final de la línea";
+      if (t.type === "str") return "un texto";
+      if (t.type === "num") return "el número " + t.value.v;
+      return "'" + t.value + "'";
+    }
+
+    parseProgram() {
+      const stmts = [];
+      this.skipNl();
+      while (!this.is("eof")) {
+        stmts.push(this.parseStatement());
+        if (!(this.peek().type === "nl" || this.is("eof") || this.isOp("}"))) this.err("esperaba el final de la línea después de esta instrucción, pero encontré " + this.describe(this.peek()));
+        this.skipNl();
+      }
+      return stmts;
+    }
+
+    parseBlock() {
+      this.skipNl();
+      this.expectOp("{", "los bloques de código van entre llaves { }");
+      const stmts = [];
+      this.skipNl();
+      while (!this.isOp("}")) {
+        if (this.is("eof")) this.err("falta cerrar la llave '}' del bloque");
+        stmts.push(this.parseStatement());
+        if (!(this.peek().type === "nl" || this.isOp("}") || this.is("eof"))) this.err("esperaba el final de la línea después de esta instrucción, pero encontré " + this.describe(this.peek()));
+        this.skipNl();
+      }
+      this.next();
+      return stmts;
+    }
+
+    parseStatement() {
+      const t = this.peek();
+      if (t.type === "kw") {
+        if (t.value === "let") return this.parseLet();
+        if (t.value === "fn") return this.parseFn();
+        if (t.value === "return") {
+          this.next();
+          let value = null;
+          if (!(this.peek().type === "nl" || this.is("eof") || this.isOp("}"))) value = this.parseExpr();
+          return { kind: "return", value, line: t.line, col: t.col };
+        }
+        if (t.value === "while") {
+          this.next();
+          const cond = this.parseExpr();
+          const body = this.parseBlock();
+          return { kind: "while", cond, body, line: t.line, col: t.col };
+        }
+        if (t.value === "break" || t.value === "continue") { this.next(); return { kind: t.value, line: t.line, col: t.col }; }
+      }
+      // asignación
+      if (t.type === "ident" && this.peek(1).type === "op" && ["=", "+=", "-=", "*=", "/="].includes(this.peek(1).value)) {
+        this.next();
+        const op = this.next().value;
+        const value = this.parseExpr();
+        return { kind: "assign", name: t.value, op, value, line: t.line, col: t.col };
+      }
+      const expr = this.parseExpr();
+      return { kind: "expr", expr, line: t.line, col: t.col };
+    }
+
+    parseLet() {
+      const t = this.next();
+      const mutable = this.acceptKw("mut");
+      const nameTok = this.peek();
+      if (nameTok.type !== "ident") this.err("después de 'let' esperaba el nombre de la variable", nameTok, "por ejemplo: let nombre = \"Alex\"");
+      const name = this.next().value;
+      if (this.acceptOp(":")) { // anotación de tipo opcional (se ignora)
+        if (this.peek().type !== "ident") this.err("esperaba el nombre de un tipo después de ':'");
+        this.next();
+      }
+      if (!this.acceptOp("=")) this.err("esperaba '=' para darle un valor a '" + name + "'", null, "por ejemplo: let " + name + " = 10");
+      const value = this.parseExpr();
+      return { kind: "let", name, mutable, value, line: nameTok.line, col: nameTok.col };
+    }
+
+    parseParams() {
+      this.expectOp("(");
+      const params = [];
+      this.skipNl();
+      while (!this.isOp(")")) {
+        const pt = this.peek();
+        if (pt.type !== "ident") this.err("esperaba el nombre de un parámetro");
+        this.next();
+        if (this.acceptOp(":")) { if (this.peek().type === "ident") this.next(); }
+        params.push(pt.value);
+        this.skipNl();
+        if (!this.acceptOp(",")) break;
+        this.skipNl();
+      }
+      this.expectOp(")", "cierra la lista de parámetros con )");
+      return params;
+    }
+
+    skipReturnType() {
+      if (this.acceptOp("->")) { if (this.peek().type === "ident") this.next(); }
+    }
+
+    parseFn() {
+      const t = this.next();
+      const nameTok = this.peek();
+      if (nameTok.type !== "ident") this.err("después de 'fn' esperaba el nombre de la función", nameTok, "por ejemplo: fn saludar(persona) { ... }");
+      const name = this.next().value;
+      const params = this.parseParams();
+      this.skipReturnType();
+      const body = this.parseBlock();
+      return { kind: "fn", name, params, body, line: t.line, col: t.col };
+    }
+
+    parseIf() {
+      const t = this.next();
+      const cond = this.parseExpr();
+      const then = this.parseBlock();
+      let otherwise = null;
+      // permitir else en la línea siguiente
+      let save = this.p;
+      this.skipNl();
+      if (this.acceptKw("else")) {
+        this.skipNl();
+        if (this.is("kw", "if")) otherwise = [Object.assign(this.parseIf(), { asExpr: true })];
+        else otherwise = this.parseBlock();
+      } else {
+        this.p = save;
+      }
+      return { kind: "if", cond, then, otherwise, line: t.line, col: t.col };
+    }
+
+    // ---- expresiones ----
+    parseExpr() { return this.parsePipe(); }
+
+    parsePipe() {
+      let left = this.parseOr();
+      while (true) {
+        let save = this.p;
+        this.skipNl();
+        if (this.isOp("|>")) {
+          const t = this.next();
+          this.skipNl();
+          const right = this.parseOr();
+          left = { kind: "pipe", left, right, line: t.line, col: t.col };
+        } else { this.p = save; break; }
+      }
+      return left;
+    }
+    binLevel(nextFn, ops) {
+      let left = nextFn.call(this);
+      while (this.peek().type === "op" && ops.includes(this.peek().value)) {
+        const t = this.next();
+        const right = nextFn.call(this);
+        left = { kind: "binary", op: t.value, left, right, line: t.line, col: t.col };
+      }
+      return left;
+    }
+    parseOr() { return this.binLevel(this.parseAnd, ["||"]); }
+    parseAnd() { return this.binLevel(this.parseEq, ["&&"]); }
+    parseEq() { return this.binLevel(this.parseCmp, ["==", "!="]); }
+    parseCmp() { return this.binLevel(this.parseTerm, ["<", "<=", ">", ">="]); }
+    parseTerm() { return this.binLevel(this.parseFactor, ["+", "-"]); }
+    parseFactor() { return this.binLevel(this.parseUnary, ["*", "/", "%"]); }
+    parseUnary() {
+      if (this.isOp("-") || this.isOp("!")) {
+        const t = this.next();
+        const operand = this.parseUnary();
+        return { kind: "unary", op: t.value, operand, line: t.line, col: t.col };
+      }
+      return this.parsePostfix();
+    }
+    parseArgs() {
+      this.expectOp("(");
+      const args = [];
+      this.skipNl();
+      while (!this.isOp(")")) {
+        args.push(this.parseExpr());
+        this.skipNl();
+        if (!this.acceptOp(",")) break;
+        this.skipNl();
+      }
+      this.skipNl();
+      this.expectOp(")", "cierra la llamada con )");
+      return args;
+    }
+    parsePostfix() {
+      let expr = this.parsePrimary();
+      while (true) {
+        if (this.isOp("(")) {
+          const t = this.peek();
+          const args = this.parseArgs();
+          expr = { kind: "call", callee: expr, args, line: t.line, col: t.col };
+        } else if (this.isOp(".")) {
+          this.next();
+          const nt = this.peek();
+          if (nt.type !== "ident") this.err("después del punto esperaba el nombre de un método", nt, "por ejemplo: lista.len()");
+          this.next();
+          let args = null;
+          if (this.isOp("(")) args = this.parseArgs();
+          expr = { kind: "method", object: expr, name: nt.value, args, line: nt.line, col: nt.col };
+        } else if (this.isOp("[")) {
+          const t = this.next();
+          const index = this.parseExpr();
+          this.expectOp("]");
+          expr = { kind: "index", object: expr, index, line: t.line, col: t.col };
+        } else break;
+      }
+      return expr;
+    }
+    parseLambda() {
+      const t = this.next(); // |
+      const params = [];
+      while (!this.isOp("|")) {
+        if (this.peek().type !== "ident") this.err("esperaba el nombre de un parámetro entre | |", null, "por ejemplo: |x| x * 2");
+        params.push(this.next().value);
+        if (!this.acceptOp(",")) break;
+      }
+      this.expectOp("|", "cierra los parámetros con |");
+      let body;
+      if (this.isOp("{")) {
+        const stmts = this.parseBlock();
+        body = { block: stmts };
+      } else {
+        body = { expr: this.parseExpr() };
+      }
+      return { kind: "lambda", params, body, line: t.line, col: t.col };
+    }
+    parsePrimary() {
+      const t = this.peek();
+      if (t.type === "num") { this.next(); return { kind: "num", value: t.value.v, isFloat: t.value.f, line: t.line, col: t.col }; }
+      if (t.type === "str") { this.next(); return { kind: "str", parts: t.value, line: t.line, col: t.col }; }
+      if (t.type === "kw") {
+        if (t.value === "true" || t.value === "false") { this.next(); return { kind: "bool", value: t.value === "true", line: t.line, col: t.col }; }
+        if (t.value === "nil") { this.next(); return { kind: "nil", line: t.line, col: t.col }; }
+        if (t.value === "if") return this.parseIf();
+        if (t.value === "fn") { // fn anónima: fn(x) { ... }
+          this.next();
+          const params = this.parseParams();
+          this.skipReturnType();
+          const body = this.parseBlock();
+          return { kind: "lambda", params, body: { block: body }, line: t.line, col: t.col };
+        }
+      }
+      if (t.type === "ident") { this.next(); return { kind: "var", name: t.value, line: t.line, col: t.col }; }
+      if (this.isOp("|") || this.isOp("||")) {
+        if (this.isOp("||")) { const tt = this.next(); return this.finishEmptyLambda(tt); }
+        return this.parseLambda();
+      }
+      if (this.acceptOp("(")) {
+        this.skipNl();
+        const e = this.parseExpr();
+        this.skipNl();
+        this.expectOp(")", "falta cerrar el paréntesis )");
+        return e;
+      }
+      if (this.acceptOp("[")) {
+        const items = [];
+        this.skipNl();
+        while (!this.isOp("]")) {
+          items.push(this.parseExpr());
+          this.skipNl();
+          if (!this.acceptOp(",")) break;
+          this.skipNl();
+        }
+        this.expectOp("]", "falta cerrar la lista con ]");
+        return { kind: "array", items, line: t.line, col: t.col };
+      }
+      this.err("no esperaba " + this.describe(t) + " aquí", t, "revisa si falta un valor, un operador o una comilla");
+    }
+    finishEmptyLambda(t) {
+      let body;
+      if (this.isOp("{")) body = { block: this.parseBlock() };
+      else body = { expr: this.parseExpr() };
+      return { kind: "lambda", params: [], body, line: t.line, col: t.col };
+    }
+  }
+
+  function parseExpressionSource(src, line, col) {
+    const toks = lex(src);
+    const p = new Parser(toks);
+    p.skipNl();
+    if (p.is("eof")) throw new SphError("SyntaxError", "la interpolación #{} está vacía", line, col, "pon una expresión dentro, por ejemplo #{nombre}");
+    const e = p.parseExpr();
+    p.skipNl();
+    if (!p.is("eof")) throw new SphError("SyntaxError", "sobra algo dentro de la interpolación #{...}", line, col);
+    // ajustar líneas relativas
+    shiftLines(e, line - 1);
+    return e;
+  }
+  function shiftLines(node, d) {
+    if (!node || typeof node !== "object") return;
+    if (Array.isArray(node)) { node.forEach((x) => shiftLines(x, d)); return; }
+    if (typeof node.line === "number" && node.kind) node.line += d;
+    for (const k of Object.keys(node)) if (k !== "parts" || node.kind !== "str") shiftLines(node[k], d); else node.parts.forEach((pt) => { if (pt.expr !== undefined) pt.line += d; });
+  }
+
+  // ---------------- Valores ----------------
+  const NIL = { t: "nil" };
+  const V = {
+    int: (v) => ({ t: "int", v }),
+    float: (v) => ({ t: "float", v }),
+    bool: (v) => ({ t: "bool", v }),
+    str: (v) => ({ t: "str", v }),
+    arr: (v) => ({ t: "arr", v }),
+  };
+  function typeName(x) {
+    return { int: "Int", float: "Float", bool: "Bool", str: "String", arr: "Array", nil: "Nil", fn: "Function", builtin: "Function" }[x.t] || x.t;
+  }
+  function display(x, inside) {
+    switch (x.t) {
+      case "int": return String(x.v);
+      case "float": return Number.isInteger(x.v) && isFinite(x.v) ? x.v.toFixed(1) : String(x.v);
+      case "bool": return x.v ? "true" : "false";
+      case "str": return inside ? '"' + x.v + '"' : x.v;
+      case "nil": return "nil";
+      case "arr": return "[" + x.v.map((e) => display(e, true)).join(", ") + "]";
+      case "fn": case "builtin": return "<función" + (x.name ? " " + x.name : "") + ">";
+    }
+    return String(x);
+  }
+  function truthy(x) { if (x.t === "bool") return x.v; if (x.t === "nil") return false; return true; }
+  function equals(a, b) {
+    if ((a.t === "int" || a.t === "float") && (b.t === "int" || b.t === "float")) return a.v === b.v;
+    if (a.t !== b.t) return false;
+    if (a.t === "arr") return a.v.length === b.v.length && a.v.every((e, i) => equals(e, b.v[i]));
+    if (a.t === "nil") return true;
+    if (a.t === "fn" || a.t === "builtin") return a === b;
+    return a.v === b.v;
+  }
+
+  class Env {
+    constructor(parent) { this.vars = new Map(); this.parent = parent || null; }
+    define(name, value, mutable) { this.vars.set(name, { value, mutable }); }
+    lookup(name) { let e = this; while (e) { if (e.vars.has(name)) return e.vars.get(name); e = e.parent; } return null; }
+  }
+
+  class ReturnSignal { constructor(value) { this.value = value; } }
+  class BreakSignal {}
+  class ContinueSignal {}
+
+  const ARRAY_METHODS = new Set(["map", "filter", "sum", "len", "join", "each", "reverse", "first", "last", "contains", "push", "is_empty"]);
+  const PIPE_FUNCS = new Set(["map", "filter", "sum", "len", "join", "each", "reverse"]);
+
+  // ---------------- Intérprete ----------------
+  class Interp {
+    constructor() { this.out = []; this.steps = 0; this.global = new Env(); this.loopDepth = 0; }
+    tick(node) {
+      if (++this.steps > 2000000) throw new SphError("RuntimeError", "el programa tardó demasiado (¿hay un bucle infinito?)", node && node.line, node && node.col, "revisa que tus bucles puedan terminar");
+    }
+    run(stmts) {
+      let last = NIL;
+      for (const s of stmts) last = this.exec(s);
+      return last;
+    }
+    block(stmts) {
+      const env = new Env(this.current);
+      const prev = this.current;
+      this.current = env;
+      try { return this.run(stmts); } finally { this.current = prev; }
+    }
+    exec(s) {
+      this.tick(s);
+      switch (s.kind) {
+        case "let": {
+          const v = this.eval(s.value);
+          this.current.define(s.name, v, s.mutable);
+          return NIL;
+        }
+        case "assign": {
+          const b = this.current.lookup(s.name);
+          if (!b) throw new SphError("RuntimeError", "la variable '" + s.name + "' no existe todavía", s.line, s.col, "créala primero con 'let " + s.name + " = ...'");
+          if (!b.mutable) throw new SphError("RuntimeError", "no puedes cambiar la variable '" + s.name + "' porque es inmutable", s.line, s.col, "declárala como 'let mut " + s.name + " = ...' si quieres modificarla");
+          const v = this.eval(s.value);
+          if (s.op === "=") b.value = v;
+          else b.value = this.arith(s.op[0], b.value, v, s);
+          return NIL;
+        }
+        case "fn": {
+          this.current.define(s.name, { t: "fn", name: s.name, params: s.params, body: { block: s.body }, env: this.current }, false);
+          return NIL;
+        }
+        case "return": {
+          const v = s.value ? this.eval(s.value) : NIL;
+          throw new ReturnSignal(v);
+        }
+        case "if": {
+          this.evalIf(s);
+          return NIL;
+        }
+        case "while": {
+          this.loopDepth++;
+          try {
+            while (truthy(this.eval(s.cond))) {
+              this.tick(s);
+              try { this.block(s.body); } catch (e) { if (e instanceof ContinueSignal) continue; if (e instanceof BreakSignal) break; throw e; }
+            }
+          } finally { this.loopDepth--; }
+          return NIL;
+        }
+        case "break": if (!this.loopDepth) throw new SphError("RuntimeError", "no puedes usar 'break' fuera de un bucle", s.line, s.col); throw new BreakSignal();
+        case "continue": if (!this.loopDepth) throw new SphError("RuntimeError", "no puedes usar 'continue' fuera de un bucle", s.line, s.col); throw new ContinueSignal();
+        case "expr": {
+          if (s.expr.kind === "if" && !s.expr.asExpr) { this.evalIf(s.expr); return NIL; }
+          return this.eval(s.expr);
+        }
+      }
+      return NIL;
+    }
+
+    evalIf(e) {
+      if (truthy(this.eval(e.cond))) return this.block(e.then);
+      if (e.otherwise) return this.block(e.otherwise);
+      return NIL;
+    }
+
+    eval(e) {
+      this.tick(e);
+      switch (e.kind) {
+        case "num": return e.isFloat ? V.float(e.value) : V.int(e.value);
+        case "bool": return V.bool(e.value);
+        case "nil": return NIL;
+        case "str": {
+          let out = "";
+          for (const p of e.parts) {
+            if (p.str !== undefined) out += p.str;
+            else {
+              if (!p.ast) p.ast = parseExpressionSource(p.expr, p.line, p.col);
+              out += display(this.eval(p.ast), false);
+            }
+          }
+          return V.str(out);
+        }
+        case "array": return V.arr(e.items.map((x) => this.eval(x)));
+        case "var": {
+          const b = this.current.lookup(e.name);
+          if (b) return b.value;
+          if (BUILTINS[e.name]) return BUILTINS[e.name];
+          throw new SphError("RuntimeError", "la variable '" + e.name + "' no existe todavía", e.line, e.col, "créala primero con 'let " + e.name + " = ...'");
+        }
+        case "lambda": return { t: "fn", name: null, params: e.params, body: e.body, env: this.current };
+        case "unary": {
+          const v = this.eval(e.operand);
+          if (e.op === "-") {
+            if (v.t === "int") return V.int(-v.v);
+            if (v.t === "float") return V.float(-v.v);
+            throw new SphError("TypeError", "no se puede negar un valor de tipo '" + typeName(v) + "'", e.line, e.col);
+          }
+          return V.bool(!truthy(v));
+        }
+        case "binary": return this.binary(e);
+        case "if": return this.evalIf(e);
+        case "call": {
+          const f = this.eval(e.callee);
+          const args = e.args.map((a) => this.eval(a));
+          return this.call(f, args, e);
+        }
+        case "method": {
+          const obj = this.eval(e.object);
+          if (e.args === null) {
+            // propiedad sin paréntesis, p. ej. lista.len
+            return this.callMethod(obj, e.name, [], e);
+          }
+          const args = e.args.map((a) => this.eval(a));
+          return this.callMethod(obj, e.name, args, e);
+        }
+        case "index": {
+          const obj = this.eval(e.object);
+          const idx = this.eval(e.index);
+          if (idx.t !== "int") throw new SphError("TypeError", "el índice debe ser un número entero", e.line, e.col);
+          if (obj.t === "arr") {
+            const k = idx.v < 0 ? obj.v.length + idx.v : idx.v;
+            if (k < 0 || k >= obj.v.length) throw new SphError("RuntimeError", "el índice " + idx.v + " está fuera de la lista (tiene " + obj.v.length + " elementos)", e.line, e.col);
+            return obj.v[k];
+          }
+          if (obj.t === "str") {
+            const chars = Array.from(obj.v);
+            const k = idx.v < 0 ? chars.length + idx.v : idx.v;
+            if (k < 0 || k >= chars.length) throw new SphError("RuntimeError", "el índice " + idx.v + " está fuera del texto", e.line, e.col);
+            return V.str(chars[k]);
+          }
+          throw new SphError("TypeError", "no se puede usar [ ] sobre un valor de tipo '" + typeName(obj) + "'", e.line, e.col);
+        }
+        case "pipe": return this.pipe(e);
+      }
+      throw new SphError("RuntimeError", "expresión desconocida", e.line, e.col);
+    }
+
+    pipe(e) {
+      const lhs = this.eval(e.left);
+      const r = e.right;
+      // lista |> map(|x| ...)  /  lista |> len
+      if (r.kind === "call" && r.callee.kind === "var" && PIPE_FUNCS.has(r.callee.name) && !this.current.lookup(r.callee.name)) {
+        const args = r.args.map((a) => this.eval(a));
+        return this.callMethod(lhs, r.callee.name, args, e);
+      }
+      if (r.kind === "var" && PIPE_FUNCS.has(r.name) && !this.current.lookup(r.name)) {
+        return this.callMethod(lhs, r.name, [], e);
+      }
+      if (r.kind === "call") {
+        const f = this.eval(r.callee);
+        const args = r.args.map((a) => this.eval(a));
+        return this.call(f, [lhs, ...args], e);
+      }
+      const f = this.eval(r);
+      return this.call(f, [lhs], e);
+    }
+
+    binary(e) {
+      if (e.op === "&&") { const l = this.eval(e.left); if (!truthy(l)) return V.bool(false); return V.bool(truthy(this.eval(e.right))); }
+      if (e.op === "||") { const l = this.eval(e.left); if (truthy(l)) return V.bool(true); return V.bool(truthy(this.eval(e.right))); }
+      const a = this.eval(e.left), b = this.eval(e.right);
+      switch (e.op) {
+        case "==": return V.bool(equals(a, b));
+        case "!=": return V.bool(!equals(a, b));
+        case "<": case "<=": case ">": case ">=": {
+          let c;
+          if ((a.t === "int" || a.t === "float") && (b.t === "int" || b.t === "float")) c = a.v - b.v;
+          else if (a.t === "str" && b.t === "str") c = a.v < b.v ? -1 : a.v > b.v ? 1 : 0;
+          else throw new SphError("TypeError", "no se pueden comparar '" + typeName(a) + "' y '" + typeName(b) + "' con '" + e.op + "'", e.line, e.col);
+          return V.bool(e.op === "<" ? c < 0 : e.op === "<=" ? c <= 0 : e.op === ">" ? c > 0 : c >= 0);
+        }
+        default: return this.arith(e.op, a, b, e);
+      }
+    }
+
+    arith(op, a, b, e) {
+      const num = (x) => x.t === "int" || x.t === "float";
+      const names = { "+": "sumar", "-": "restar", "*": "multiplicar", "/": "dividir", "%": "calcular el resto de" };
+      if (op === "+" && a.t === "str" && b.t === "str") return V.str(a.v + b.v);
+      if (op === "+" && a.t === "arr" && b.t === "arr") return V.arr(a.v.concat(b.v));
+      if (op === "*" && a.t === "str" && b.t === "int") return V.str(a.v.repeat(Math.max(0, b.v)));
+      if (num(a) && num(b)) {
+        const bothInt = a.t === "int" && b.t === "int";
+        if ((op === "/" || op === "%") && b.v === 0) throw new SphError("RuntimeError", op === "/" ? "división por cero no permitida" : "no se puede calcular el resto de una división por cero", e.line, e.col);
+        let r;
+        switch (op) {
+          case "+": r = a.v + b.v; break;
+          case "-": r = a.v - b.v; break;
+          case "*": r = a.v * b.v; break;
+          case "/": r = bothInt ? Math.trunc(a.v / b.v) : a.v / b.v; break;
+          case "%": r = a.v % b.v; break;
+        }
+        return bothInt ? V.int(r) : V.float(r);
+      }
+      throw new SphError("TypeError", "no se puede " + (names[op] || "operar") + " '" + typeName(a) + "' con '" + typeName(b) + "'", e.line, e.col, op === "+" ? "para unir textos usa dos textos, o interpola con \"#{...}\"" : null);
+    }
+
+    call(f, args, e) {
+      if (!f || (f.t !== "fn" && f.t !== "builtin")) throw new SphError("TypeError", "'" + (f ? typeName(f) : "?") + "' no es una función, así que no se puede llamar", e.line, e.col);
+      if (f.t === "builtin") return f.fn(this, args, e);
+      if (args.length !== f.params.length) throw new SphError("RuntimeError", "la función " + (f.name ? "'" + f.name + "' " : "") + "espera " + f.params.length + " argumento(s) pero recibió " + args.length, e.line, e.col);
+      const env = new Env(f.env);
+      f.params.forEach((p, i) => env.define(p, args[i], true));
+      const prev = this.current;
+      this.current = env;
+      try {
+        if (f.body.block) return this.run(f.body.block);
+        return this.eval(f.body.expr);
+      } catch (sig) {
+        if (sig instanceof ReturnSignal) return sig.value;
+        throw sig;
+      } finally { this.current = prev; }
+    }
+
+    expectArgs(name, args, n, e) {
+      if (args.length !== n) throw new SphError("RuntimeError", "'" + name + "' espera " + n + " argumento(s) pero recibió " + args.length, e.line, e.col);
+    }
+
+    callMethod(obj, name, args, e) {
+      if (obj.t === "arr") {
+        switch (name) {
+          case "map": {
+            this.expectArgs(name, args, 1, e);
+            const out = [];
+            for (const it of obj.v) { this.tick(e); out.push(this.call(args[0], [it], e)); }
+            return V.arr(out);
+          }
+          case "filter": {
+            this.expectArgs(name, args, 1, e);
+            const out = [];
+            for (const it of obj.v) { this.tick(e); if (truthy(this.call(args[0], [it], e))) out.push(it); }
+            return V.arr(out);
+          }
+          case "each": {
+            this.expectArgs(name, args, 1, e);
+            for (const it of obj.v) { this.tick(e); this.call(args[0], [it], e); }
+            return NIL;
+          }
+          case "sum": {
+            this.expectArgs(name, args, 0, e);
+            let total = 0, fl = false;
+            for (const it of obj.v) {
+              if (it.t === "float") fl = true;
+              else if (it.t !== "int") throw new SphError("TypeError", "'.sum()' solo funciona con listas de números", e.line, e.col);
+              total += it.v;
+            }
+            return fl ? V.float(total) : V.int(total);
+          }
+          case "len": this.expectArgs(name, args, 0, e); return V.int(obj.v.length);
+          case "is_empty": this.expectArgs(name, args, 0, e); return V.bool(obj.v.length === 0);
+          case "join": {
+            if (args.length > 1) this.expectArgs(name, args, 1, e);
+            const sep = args.length ? display(args[0]) : "";
+            return V.str(obj.v.map((x) => display(x, false)).join(sep));
+          }
+          case "reverse": this.expectArgs(name, args, 0, e); return V.arr(obj.v.slice().reverse());
+          case "first": this.expectArgs(name, args, 0, e); return obj.v.length ? obj.v[0] : NIL;
+          case "last": this.expectArgs(name, args, 0, e); return obj.v.length ? obj.v[obj.v.length - 1] : NIL;
+          case "contains": this.expectArgs(name, args, 1, e); return V.bool(obj.v.some((x) => equals(x, args[0])));
+          case "push": this.expectArgs(name, args, 1, e); obj.v.push(args[0]); return NIL;
+        }
+        throw new SphError("RuntimeError", "Array no tiene el método '." + name + "()'", e.line, e.col, "prueba con .map, .filter, .sum, .len o .join");
+      }
+      if (obj.t === "int" || obj.t === "float") {
+        if (name === "times") {
+          this.expectArgs(name, args, 1, e);
+          if (obj.t !== "int") throw new SphError("TypeError", "'.times' necesita un número entero", e.line, e.col);
+          this.loopDepth++;
+          try {
+            for (let k = 0; k < obj.v; k++) {
+              this.tick(e);
+              try { this.call(args[0], [V.int(k)], e); } catch (sig) { if (sig instanceof ContinueSignal) continue; if (sig instanceof BreakSignal) break; throw sig; }
+            }
+          } finally { this.loopDepth--; }
+          return V.int(obj.v);
+        }
+        if (name === "abs") return obj.t === "int" ? V.int(Math.abs(obj.v)) : V.float(Math.abs(obj.v));
+        if (name === "to_str") return V.str(display(obj));
+        if (obj.t === "float" && ["round", "floor", "ceil"].includes(name)) return V.int(Math[name](obj.v));
+        if (obj.t === "float" && name === "to_int") return V.int(Math.trunc(obj.v));
+        throw new SphError("RuntimeError", typeName(obj) + " no tiene el método '." + name + "()'", e.line, e.col, "prueba con .times(|i| { ... })");
+      }
+      if (obj.t === "str") {
+        switch (name) {
+          case "len": return V.int(Array.from(obj.v).length);
+          case "upper": case "upcase": return V.str(obj.v.toUpperCase());
+          case "lower": case "downcase": return V.str(obj.v.toLowerCase());
+          case "trim": return V.str(obj.v.trim());
+          case "split": { const sep = args.length ? display(args[0]) : " "; return V.arr(obj.v.split(sep).map(V.str)); }
+          case "contains": this.expectArgs(name, args, 1, e); return V.bool(obj.v.includes(display(args[0])));
+          case "replace": this.expectArgs(name, args, 2, e); return V.str(obj.v.split(display(args[0])).join(display(args[1])));
+          case "chars": return V.arr(Array.from(obj.v).map(V.str));
+          case "reverse": return V.str(Array.from(obj.v).reverse().join(""));
+          case "to_int": { const n = parseInt(obj.v.trim(), 10); if (isNaN(n)) throw new SphError("RuntimeError", "no se puede convertir '" + obj.v + "' a número", e.line, e.col); return V.int(n); }
+        }
+        throw new SphError("RuntimeError", "String no tiene el método '." + name + "()'", e.line, e.col, "prueba con .upper(), .lower(), .trim(), .split() o .len()");
+      }
+      throw new SphError("RuntimeError", typeName(obj) + " no tiene el método '." + name + "()'", e.line, e.col);
+    }
+  }
+
+  const BUILTINS = {
+    say: { t: "builtin", name: "say", fn: (ip, args) => { ip.out.push(args.map((a) => display(a, false)).join(" ")); return NIL; } },
+    puts: { t: "builtin", name: "puts", fn: (ip, args) => { ip.out.push(args.map((a) => display(a, false)).join(" ")); return NIL; } },
+    print: { t: "builtin", name: "print", fn: (ip, args) => { ip.out.push(args.map((a) => display(a, false)).join(" ")); return NIL; } },
+    len: { t: "builtin", name: "len", fn: (ip, args, e) => { if (args.length !== 1) throw new SphError("RuntimeError", "'len' espera 1 argumento", e.line, e.col); return ip.callMethod(args[0], "len", [], e); } },
+    str: { t: "builtin", name: "str", fn: (ip, args) => V.str(args.map((a) => display(a, false)).join(" ")) },
+  };
+
+  function formatError(err, srcLines) {
+    const lines = [];
+    let msg = err.kind + ": " + err.message;
+    if (err.hint) msg += " (Sugerencia: " + err.hint + ")";
+    lines.push(msg);
+    lines.push("  --> línea " + err.line + ", columna " + err.col);
+    const src = srcLines[err.line - 1];
+    if (src !== undefined) {
+      const num = String(err.line);
+      const pad = " ".repeat(num.length);
+      lines.push(pad + " |");
+      lines.push(num + " | " + src);
+      lines.push(pad + " | " + " ".repeat(Math.max(0, err.col - 1)) + "^");
+    }
+    return lines.join("\n");
+  }
+
+  /**
+   * Ejecuta código Sapphire.
+   * Devuelve { ok, output: string[], error: string|null, errorInfo }
+   */
+  function runSapphire(source) {
+    const ip = new Interp();
+    ip.current = ip.global;
+    const srcLines = String(source).replace(/\r\n?/g, "\n").split("\n");
+    try {
+      const toks = lex(String(source).replace(/\r\n?/g, "\n"));
+      const prog = new Parser(toks).parseProgram();
+      try { ip.run(prog); } catch (sig) {
+        if (sig instanceof ReturnSignal) { /* return fuera de función: se ignora el valor */ }
+        else if (sig instanceof BreakSignal || sig instanceof ContinueSignal) throw new SphError("RuntimeError", "no puedes usar 'break' o 'continue' fuera de un bucle", 1, 1);
+        else throw sig;
+      }
+      return { ok: true, output: ip.out, error: null, errorInfo: null };
+    } catch (err) {
+      if (!(err instanceof SphError)) {
+        err = new SphError("RuntimeError", "ocurrió un problema inesperado: " + (err && err.message ? err.message : err), 1, 1);
+      }
+      return { ok: false, output: ip.out, error: formatError(err, srcLines), errorInfo: { kind: err.kind, message: err.message, line: err.line, col: err.col, hint: err.hint } };
+    }
+  }
+
+  const api = { runSapphire, lex };
+  global.SapphireMini = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+</script>
+
+<script id="sapphire-playground">
+(function () {
+  "use strict";
+  const EXAMPLES = {
+    principiante: {
+      file: "principiante.sph",
+      code: [
+        "// Tu primer programa en Sapphire",
+        "// \"let\" guarda un valor en una variable",
+        "let nombre = \"Alex\"",
+        "let lenguaje = \"Sapphire\"",
+        "",
+        "// say muestra un mensaje; #{...} inserta el valor dentro del texto",
+        "say(\"¡Hola, #{nombre}! Bienvenido a #{lenguaje} 💎\")",
+        "",
+        "// \"let mut\" crea una variable que sí puede cambiar",
+        "let mut monedas = 10",
+        "monedas = monedas + 5",
+        "say(\"Encontraste 5 monedas. Ahora tienes #{monedas}.\")",
+        "",
+        "// if / else toma decisiones",
+        "if monedas >= 15 {",
+        "    say(\"¡Genial! Ya te alcanza para comprar una poción.\")",
+        "} else {",
+        "    say(\"Todavía necesitas juntar un poco más.\")",
+        "}",
+      ].join("\n"),
+    },
+    pipelines: {
+      file: "pipelines.sph",
+      code: [
+        "// Pipelines: los datos fluyen de izquierda a derecha con |>",
+        "let numeros = [1, 2, 3, 4, 5]",
+        "",
+        "let dobles = numeros |> map(|x| x * 2) |> filter(|x| x > 4)",
+        "say(\"Originales: #{numeros}\")",
+        "say(\"Dobles mayores que 4: #{dobles}\")",
+        "say(\"Cuántos hay: #{dobles.len()}\")",
+        "say(\"Suma total: #{dobles.sum()}\")",
+        "say(\"Unidos: #{dobles.join(\" - \")}\")",
+      ].join("\n"),
+    },
+    bucles: {
+      file: "bucles.sph",
+      code: [
+        "// Repite algo varias veces con .times",
+        "// i empieza en 0, por eso sumamos 1",
+        "3.times(|i| {",
+        "    say(\"Paso #{i + 1} listo\")",
+        "})",
+        "",
+        "say(\"¡Terminado!\")",
+      ].join("\n"),
+    },
+    funciones: {
+      file: "funciones.sph",
+      code: [
+        "// Crea tus propias acciones con fn",
+        "// Si la última línea es un valor, la función lo devuelve sola",
+        "fn saludar(persona) {",
+        "    \"¡Qué bueno verte, #{persona}!\"",
+        "}",
+        "",
+        "// También puedes devolver un valor con return",
+        "fn area(ancho, alto) {",
+        "    return ancho * alto",
+        "}",
+        "",
+        "fn es_par(n) {",
+        "    n % 2 == 0",
+        "}",
+        "",
+        "say(saludar(\"Alex\"))",
+        "say(\"Área de 4 x 5: #{area(4, 5)}\")",
+        "say(\"¿8 es par? #{es_par(8)}\")",
+        "say(\"10 / 3 = #{10 / 3}, resto #{10 % 3}\")",
+      ].join("\n"),
+    },
+  };
+
+  const editor = document.getElementById("editor");
+  const gutter = document.getElementById("gutter");
+  const out = document.getElementById("console");
+  const status = document.getElementById("status");
+  const pgFile = document.getElementById("pgFile");
+  const lineCount = document.getElementById("lineCount");
+  const tabs = Array.from(document.querySelectorAll(".tab"));
+  const toast = document.getElementById("toast");
+  let toastTimer = null;
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+  }
+
+  function updateGutter() {
+    const lines = editor.value.split("\n").length;
+    let s = "";
+    for (let i = 1; i <= lines; i++) s += i + "\n";
+    gutter.textContent = s;
+    gutter.scrollTop = editor.scrollTop;
+    lineCount.textContent = lines + (lines === 1 ? " línea" : " líneas");
+  }
+
+  function escapeHtml(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+  function run() {
+    const src = editor.value;
+    const res = window.SapphireMini.runSapphire(src);
+    let html = "";
+    if (res.output.length) html += escapeHtml(res.output.join("\n")) + "\n";
+    if (res.ok) {
+      if (!res.output.length) html += '<span class="meta">(el programa terminó sin mostrar nada; usa say(...) para imprimir)</span>\n';
+      html += '<span class="ok">✔ Ejecutado sin errores</span>';
+      status.textContent = "✔ Sin errores";
+      status.className = "status ok";
+    } else {
+      const errLines = res.error.split("\n");
+      html += '<span class="err">' + escapeHtml(errLines[0]) + "</span>";
+      if (errLines.length > 1) html += '\n<span class="hint">' + escapeHtml(errLines.slice(1).join("\n")) + "</span>";
+      status.textContent = "✖ Error en la línea " + res.errorInfo.line;
+      status.className = "status err";
+    }
+    out.innerHTML = html;
+    out.scrollTop = out.scrollHeight;
+  }
+
+  function loadExample(key, andRun) {
+    const ex = EXAMPLES[key];
+    if (!ex) return;
+    editor.value = ex.code;
+    pgFile.textContent = ex.file;
+    tabs.forEach((t) => t.setAttribute("aria-selected", t.dataset.example === key ? "true" : "false"));
+    updateGutter();
+    if (andRun) run();
+  }
+
+  tabs.forEach((t) => t.addEventListener("click", () => loadExample(t.dataset.example, true)));
+  document.getElementById("runBtn").addEventListener("click", run);
+  document.getElementById("clearBtn").addEventListener("click", () => {
+    out.innerHTML = '<span class="meta">Consola limpia. Presiona Ejecutar ▶ para correr tu código.</span>';
+    status.textContent = "Listo";
+    status.className = "status";
+  });
+
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; }
+    } catch (e) { /* usar alternativa */ }
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  document.getElementById("copyBtn").addEventListener("click", async () => {
+    showToast((await copyText(editor.value)) ? "Código copiado 📋" : "No se pudo copiar; selecciona el código y usa Ctrl+C");
+  });
+  document.querySelectorAll(".copy-btn").forEach((b) => b.addEventListener("click", async () => {
+    const ok = await copyText(b.dataset.copy);
+    b.textContent = ok ? "¡Copiado!" : "Copia manual";
+    setTimeout(() => (b.textContent = "Copiar"), 1500);
+  }));
+
+  editor.addEventListener("input", updateGutter);
+  editor.addEventListener("scroll", () => { gutter.scrollTop = editor.scrollTop; });
+  editor.addEventListener("keydown", (ev) => {
+    if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") { ev.preventDefault(); run(); return; }
+    if (ev.key === "Tab") {
+      ev.preventDefault();
+      const s = editor.selectionStart, e = editor.selectionEnd;
+      editor.value = editor.value.slice(0, s) + "    " + editor.value.slice(e);
+      editor.selectionStart = editor.selectionEnd = s + 4;
+      updateGutter();
+    }
+  });
+
+  const menuToggle = document.getElementById("menuToggle");
+  const navLinks = document.getElementById("navLinks");
+  menuToggle.addEventListener("click", () => {
+    const open = navLinks.classList.toggle("open");
+    menuToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  navLinks.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => { navLinks.classList.remove("open"); menuToggle.setAttribute("aria-expanded", "false"); }));
+
+  loadExample("principiante", true);
+})();
+</script>
+</body>
+</html>

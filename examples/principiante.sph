@@ -6,7 +6,7 @@
 
 // 1. Guardar información en una caja (variable) con "let"
 //    Por defecto no cambia por accidente, así evitas errores.
-let nombre = "Janiel"
+let nombre = "Alex"
 let lenguaje = "Sapphire"
 
 // 2. Mostrar mensajes en pantalla con "say" (también existe "puts")

@@ -3,85 +3,83 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="description" content="Sapphire (.sph): un lenguaje de programación claro para empezar y crecer. La estructura de Rust con la legibilidad de Ruby, escrito en Rust sin dependencias externas y con errores en español." />
-<meta name="theme-color" content="#090A0D" />
-<title>Sapphire — Un lenguaje claro para empezar y crecer</title>
+<meta name="description" content="Sapphire (.sph): un lenguaje de programación claro y natural. La expresividad de Ruby con la estructura de Rust, escrito en Rust sin dependencias externas y con errores en español." />
+<meta name="theme-color" content="#FFFFFF" />
+<title>Sapphire — Programar debería sentirse natural</title>
 <link rel="icon" type="image/jpeg" href="./sapphire-logo.jpg" />
+<link rel="apple-touch-icon" href="./sapphire-logo.jpg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" />
 <style>
   :root {
-    --bg: #090A0D;
-    --surface: #111318;
-    --elev: #161922;
-    --line: #232734;
-    --line-soft: #1B1E27;
-    --ink: #F2F4F8;
-    --muted: #8F96A8;
-    --faint: #6B7284;
-    --accent: #3B82F6;
-    --accent-2: #60A5FA;
-    --red: #F07178;
-    --green: #7FB685;
-    --code-bg: #0C0E12;
-    --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-    --wrap: 1200px;
-    --gutter-x: 32px;
+    --bg: #FFFFFF;
+    --bg-alt: #F5F5F7;
+    --ink: #1D1D1F;
+    --ink-2: #52525B;
+    --muted: #6E6E73;
+    --blue: #0071E3;
+    --blue-hover: #0077ED;
+    --sapphire: #1D4ED8;
+    --ice: #EFF6FF;
+    --line: rgba(0, 0, 0, 0.08);
+    --line-soft: rgba(0, 0, 0, 0.05);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px rgba(15, 23, 42, 0.06);
+    --shadow-lg: 0 2px 6px rgba(0, 0, 0, 0.05), 0 30px 70px -20px rgba(15, 23, 42, 0.22), 0 12px 32px rgba(15, 23, 42, 0.06);
+    --slate: #0F172A;
+    --slate-2: #111827;
+    --code-ink: #E2E8F0;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --wrap: 1080px;
+    --gx: 32px;
+    --nav-h: 56px;
   }
   *, *::before, *::after { box-sizing: border-box; }
-  html { scroll-behavior: smooth; scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; } }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
   body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: var(--sans);
-    font-size: 16px;
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    font-feature-settings: "cv11", "ss01";
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--sans); font-size: 17px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
   img { display: block; max-width: 100%; }
   a { color: inherit; text-decoration: none; }
   button { font: inherit; color: inherit; }
-  code, pre, kbd { font-family: var(--mono); }
-  ::selection { background: rgba(59, 130, 246, 0.35); }
-  :focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+  h1, h2, h3, p { margin: 0; }
+  code, pre { font-family: var(--mono); }
+  :focus-visible { outline: 3px solid rgba(0, 113, 227, 0.45); outline-offset: 3px; border-radius: 8px; }
+  .wrap { width: min(var(--wrap), 100% - var(--gx) * 2); margin-inline: auto; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-  .wrap { width: min(var(--wrap), 100% - var(--gutter-x) * 2); margin-inline: auto; }
-
-  /* ---------- Header ---------- */
+  /* ---------- Navbar ---------- */
   .site-header {
-    position: sticky; top: 0; z-index: 50; height: 56px;
-    background: rgba(9, 10, 13, 0.92);
+    position: sticky; top: 0; z-index: 50; height: var(--nav-h);
+    background: rgba(255, 255, 255, 0.82);
+    -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
     border-bottom: 1px solid var(--line);
   }
-  @supports (backdrop-filter: blur(8px)) {
-    .site-header { background: rgba(9, 10, 13, 0.82); backdrop-filter: saturate(140%) blur(10px); -webkit-backdrop-filter: saturate(140%) blur(10px); }
-  }
   .header-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-  .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
-  .brand img { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--line); }
+  .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; letter-spacing: -0.02em; }
+  .brand img { width: 28px; height: 28px; border-radius: 8px; box-shadow: 0 0 0 1px rgba(0,0,0,0.06), 0 2px 6px rgba(29, 78, 216, 0.18); }
   .ver {
-    font-family: var(--mono); font-size: 11.5px; font-weight: 500; color: var(--muted);
-    border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; line-height: 1.5;
+    font-size: 11px; font-weight: 500; letter-spacing: 0; color: var(--sapphire);
+    background: var(--ice); border: 1px solid rgba(0, 113, 227, 0.12);
+    padding: 2px 8px; border-radius: 999px; line-height: 1.4;
   }
   .nav { display: flex; align-items: center; gap: 4px; }
-  .nav a {
-    font-size: 14px; color: var(--muted); padding: 6px 10px; border-radius: 6px;
-    transition: color .15s ease, background .15s ease;
+  .nav a { font-size: 14px; color: var(--ink-2); padding: 7px 12px; border-radius: 999px; transition: color .15s ease, background .15s ease; }
+  .nav a:hover { color: var(--ink); background: rgba(0, 0, 0, 0.04); }
+  .nav a.nav-gh {
+    display: inline-flex; align-items: center; gap: 7px; margin-left: 8px;
+    background: var(--ink); color: #fff; font-weight: 500; padding: 7px 15px;
   }
-  .nav a:hover { color: var(--ink); background: var(--elev); }
-  .nav a.nav-gh { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); border: 1px solid var(--line); margin-left: 8px; padding: 5px 11px; }
-  .nav a.nav-gh:hover { border-color: #343A4A; background: var(--elev); }
+  .nav a.nav-gh:hover { background: #000; color: #fff; }
   .menu-toggle {
-    display: none; width: 36px; height: 36px; align-items: center; justify-content: center;
-    background: transparent; border: 1px solid var(--line); border-radius: 6px; cursor: pointer;
+    display: none; width: 40px; height: 40px; align-items: center; justify-content: center;
+    border: 0; background: transparent; border-radius: 50%; cursor: pointer; color: var(--ink); margin-right: -8px;
   }
-  .menu-toggle svg { width: 18px; height: 18px; }
+  .menu-toggle svg { width: 22px; height: 22px; }
   .menu-toggle .i-close { display: none; }
   .menu-toggle[aria-expanded="true"] .i-open { display: none; }
   .menu-toggle[aria-expanded="true"] .i-close { display: block; }
@@ -89,368 +87,387 @@
   /* ---------- Buttons ---------- */
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    height: 40px; padding: 0 16px; border-radius: 6px; border: 1px solid transparent;
-    font-size: 14.5px; font-weight: 500; cursor: pointer; white-space: nowrap;
-    transition: background .15s ease, border-color .15s ease, color .15s ease;
+    min-height: 46px; padding: 0 24px; border-radius: 999px; border: 1px solid transparent;
+    font-size: 16px; font-weight: 500; letter-spacing: -0.01em; cursor: pointer; white-space: nowrap;
+    transition: background .18s ease, color .18s ease, box-shadow .18s ease, transform .18s ease;
   }
-  .btn svg { width: 16px; height: 16px; flex: none; }
-  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .btn-primary:hover { background: var(--accent-2); border-color: var(--accent-2); color: #06101F; }
-  .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--line); }
-  .btn-secondary:hover { border-color: #343A4A; background: var(--elev); }
-  .btn-sm { height: 32px; padding: 0 12px; font-size: 13.5px; border-radius: 5px; }
+  .btn-primary { background: var(--blue); color: #fff; box-shadow: 0 1px 2px rgba(0, 113, 227, 0.25), 0 8px 20px -8px rgba(0, 113, 227, 0.45); }
+  .btn-primary:hover { background: var(--blue-hover); }
+  .btn-light { background: var(--bg-alt); color: var(--blue); border-color: rgba(0, 0, 0, 0.06); }
+  .btn-light:hover { background: #EBEBEF; }
+  .btn .arr { transition: transform .18s ease; }
+  .btn:hover .arr { transform: translateX(2px); }
 
   /* ---------- Hero ---------- */
-  .hero { border-bottom: 1px solid var(--line); }
-  .hero-grid {
-    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 32px;
-    align-items: center; padding: 88px 0 80px;
+  .hero {
+    position: relative; overflow: hidden; background: var(--bg);
+    padding: 84px 0 112px;
   }
-  .hero-copy { grid-column: span 6; padding-right: 24px; }
-  .hero-visual { grid-column: span 6; min-width: 0; }
+  .hero::before {
+    content: ""; position: absolute; left: 50%; top: -420px; width: 1200px; height: 820px;
+    transform: translateX(-50%); pointer-events: none;
+    background: radial-gradient(closest-side, rgba(191, 219, 254, 0.55), rgba(219, 234, 254, 0.28) 55%, rgba(255, 255, 255, 0) 100%);
+  }
+  .hero-inner { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .hero-emblem {
+    width: 64px; height: 64px; border-radius: 18px; margin-bottom: 26px;
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.05), 0 10px 24px -6px rgba(29, 78, 216, 0.38), 0 2px 6px rgba(29, 78, 216, 0.18);
+  }
   .eyebrow {
-    display: inline-flex; align-items: center; gap: 10px; margin: 0 0 22px;
-    font-family: var(--mono); font-size: 12.5px; color: var(--muted); letter-spacing: 0.01em;
+    font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blue);
+    margin-bottom: 18px;
   }
-  .eyebrow::before { content: ""; width: 18px; height: 1px; background: var(--accent); }
   h1 {
-    margin: 0 0 20px; font-size: clamp(2.25rem, 4.2vw, 3.5rem); line-height: 1.06;
-    letter-spacing: -0.035em; font-weight: 600;
+    font-size: clamp(44px, 7.2vw, 84px); line-height: 1.04; font-weight: 700;
+    letter-spacing: -0.035em; max-width: 14ch; text-wrap: balance;
   }
-  .lead { margin: 0 0 32px; max-width: 34em; color: var(--muted); font-size: 17.5px; line-height: 1.6; }
-  .lead strong { color: var(--ink); font-weight: 500; }
-  .hero-cta { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+  .lead {
+    margin-top: 22px; font-size: clamp(18px, 1.8vw, 22px); line-height: 1.45; color: var(--muted);
+    letter-spacing: -0.012em; max-width: 640px; text-wrap: balance;
+  }
+  .hero-cta { display: flex; gap: 12px; margin-top: 34px; flex-wrap: wrap; justify-content: center; }
 
-  .cmd {
-    display: flex; align-items: center; min-width: 0;
-    background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px;
-    font-family: var(--mono); font-size: 13px; height: 42px;
+  /* ---------- macOS window ---------- */
+  .mac {
+    background: var(--slate); color: var(--code-ink); border-radius: 16px; overflow: hidden;
+    box-shadow: var(--shadow-lg), 0 0 0 1px rgba(15, 23, 42, 0.08);
+    text-align: left;
   }
-  .hero-cmd { max-width: 100%; }
-  .cmd .prompt { color: var(--faint); padding-left: 14px; user-select: none; }
-  .cmd code {
-    flex: 1; min-width: 0; padding: 0 12px 0 8px; color: #D6DAE3; white-space: nowrap;
-    overflow-x: auto; scrollbar-width: none;
+  .mac-bar {
+    position: relative; display: flex; align-items: center; height: 46px; padding: 0 16px;
+    background: linear-gradient(#1B2538, #172033); border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   }
-  .cmd code::-webkit-scrollbar { display: none; }
-  .cmd .copy {
-    flex: none; align-self: stretch; display: inline-flex; align-items: center; gap: 6px;
-    padding: 0 12px; background: transparent; border: 0; border-left: 1px solid var(--line);
-    color: var(--muted); font-family: var(--sans); font-size: 12.5px; cursor: pointer;
-    transition: color .15s ease, background .15s ease;
+  .dots { display: inline-flex; gap: 8px; }
+  .dots i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+  .dots i:nth-child(1) { background: #FF5F56; }
+  .dots i:nth-child(2) { background: #FFBD2E; }
+  .dots i:nth-child(3) { background: #27C93F; }
+  .mac-title {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    font-family: var(--mono); font-size: 12.5px; color: #94A3B8; white-space: nowrap;
   }
-  .cmd .copy:hover { color: var(--ink); background: var(--elev); }
-  .cmd .copy svg { width: 14px; height: 14px; }
+  .mac-right { margin-left: auto; font-family: var(--mono); font-size: 12px; color: #64748B; }
 
-  /* Window (editor / terminal) */
-  .window { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; min-width: 0; }
-  .window-bar {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    height: 40px; padding: 0 14px; background: var(--surface); border-bottom: 1px solid var(--line);
-    font-family: var(--mono); font-size: 12.5px; color: var(--muted);
+  .hero-window { width: min(980px, 100%); margin-top: 64px; }
+  .hero-split { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .hero-code, .hero-out { min-width: 0; }
+  .pane-label {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 34px; padding: 0 18px; font-family: var(--mono); font-size: 11.5px; color: #64748B;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05); letter-spacing: 0.02em;
   }
-  .window-bar .file { display: inline-flex; align-items: center; gap: 8px; color: #C9CEDA; }
-  .window-bar .file::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: var(--accent); }
   .code-lines {
-    white-space: normal;
-    margin: 0; padding: 14px 0; font-size: 13.5px; line-height: 1.7; overflow-x: auto;
-    counter-reset: ln; color: #D6DAE3; tab-size: 4;
+    margin: 0; padding: 16px 0 18px; font-size: 13.5px; line-height: 1.75; color: var(--code-ink);
+    overflow-x: auto; tab-size: 4; counter-reset: ln;
   }
-  .code-lines .ln { display: block; padding: 0 18px 0 0; white-space: pre; min-height: 1.7em; }
+  .code-lines .ln { display: block; padding-right: 18px; white-space: pre; }
   .code-lines .ln::before {
-    counter-increment: ln; content: counter(ln);
-    display: inline-block; width: 44px; padding-right: 16px; text-align: right;
-    color: #454B5C; user-select: none;
+    counter-increment: ln; content: counter(ln); display: inline-block; width: 46px; padding-right: 18px;
+    text-align: right; color: #475569; user-select: none;
   }
-  .tok-c { color: #6B7284; font-style: italic; }
-  .tok-k { color: #7AA7F7; }
-  .tok-s { color: #C8B98A; }
-  .tok-i { color: #8FB8FF; }
-  .tok-n { color: #D7A57A; }
-  .tok-f { color: #E6E9F0; }
-  .tok-b { color: #9CC3FF; }
-  .tok-t { color: #A9B4CC; }
-  .output-block { border-top: 1px solid var(--line); background: #0A0B0F; }
-  .output-block .output-label {
-    padding: 10px 18px 0; font-family: var(--mono); font-size: 11.5px; color: var(--faint);
-    text-transform: uppercase; letter-spacing: 0.08em;
-  }
-  .output-block pre { margin: 0; padding: 6px 18px 14px; font-size: 13.5px; line-height: 1.7; color: var(--ink); overflow-x: auto; }
-  .output-block pre .p { color: var(--accent-2); user-select: none; }
-  .window-foot {
+  .hero-out { background: #0B1220; border-left: 1px solid rgba(255, 255, 255, 0.06); display: flex; flex-direction: column; }
+  .hero-out pre { margin: 0; padding: 16px 20px; font-size: 13.5px; line-height: 1.75; color: #E2E8F0; white-space: pre; overflow-x: auto; }
+  .hero-out .p { color: #60A5FA; user-select: none; }
+  .hero-out .dim { color: #64748B; }
+  .hero-out .cursor { display: inline-block; width: 7px; height: 15px; background: #94A3B8; vertical-align: -2px; margin-left: 2px; opacity: .8; }
+  .mac-foot {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    padding: 8px 10px 8px 18px; border-top: 1px solid var(--line); background: var(--surface);
-    font-size: 12.5px; color: var(--faint); font-family: var(--mono);
+    padding: 10px 12px 10px 18px; border-top: 1px solid rgba(255, 255, 255, 0.06); background: #111A2C;
+    font-size: 13px; color: #94A3B8;
   }
+  .mac-foot .ok-dot { display: inline-flex; align-items: center; gap: 8px; }
+  .mac-foot .ok-dot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #27C93F; }
   .link-btn {
-    display: inline-flex; align-items: center; gap: 6px; background: transparent; border: 0; cursor: pointer;
-    color: var(--accent-2); font-family: var(--sans); font-size: 13.5px; font-weight: 500; padding: 6px 8px; border-radius: 5px;
+    display: inline-flex; align-items: center; gap: 6px; border: 0; cursor: pointer;
+    background: rgba(255, 255, 255, 0.08); color: #fff; font-size: 13.5px; font-weight: 500;
+    padding: 8px 14px; border-radius: 999px; transition: background .15s ease;
   }
-  .link-btn:hover { background: var(--elev); color: #93C0FC; }
-  .link-btn svg { width: 15px; height: 15px; }
+  .link-btn:hover { background: var(--blue); }
 
-  /* ---------- Spec strip ---------- */
-  .specs { border-bottom: 1px solid var(--line); }
-  .spec-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .spec { padding: 26px 28px; border-left: 1px solid var(--line); min-width: 0; }
-  .spec:first-child { border-left: 0; padding-left: 0; }
-  .spec dt { font-family: var(--mono); font-size: 22px; font-weight: 500; letter-spacing: -0.02em; color: var(--ink); margin: 0 0 4px; }
-  .spec dd { margin: 0; color: var(--muted); font-size: 14px; }
+  /* tokens */
+  .tok-c { color: #6B7A99; font-style: italic; }
+  .tok-k { color: #C4A7FF; }
+  .tok-s { color: #F2C98A; }
+  .tok-i { color: #7DD3FC; }
+  .tok-n { color: #F0A36B; }
+  .tok-f { color: #93C5FD; }
+  .tok-b { color: #67E8F9; }
 
   /* ---------- Sections ---------- */
-  .section { padding: 96px 0; border-bottom: 1px solid var(--line); }
-  .section-head {
-    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px 32px;
-    margin-bottom: 40px; align-items: end;
+  .section { padding: 112px 0; scroll-margin-top: var(--nav-h); }
+  .section.alt { background: var(--bg-alt); }
+  .section-head { text-align: center; max-width: 720px; margin: 0 auto 56px; }
+  .section-head .label { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blue); margin-bottom: 14px; }
+  .section-head h2 { font-size: clamp(32px, 4.4vw, 52px); line-height: 1.08; font-weight: 700; letter-spacing: -0.035em; text-wrap: balance; }
+  .section-head .desc { margin-top: 18px; font-size: 19px; line-height: 1.5; color: var(--muted); letter-spacing: -0.01em; text-wrap: balance; }
+
+  /* ---------- Bento ---------- */
+  .bento { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px; }
+  .card {
+    background: #fff; border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow);
+    padding: 32px; display: flex; flex-direction: column; min-width: 0; overflow: hidden;
   }
-  .section-head .label {
-    grid-column: span 12; font-family: var(--mono); font-size: 12.5px; color: var(--accent-2); margin: 0;
-    display: flex; align-items: center; gap: 10px;
+  .card h3 { font-size: 24px; line-height: 1.2; font-weight: 600; letter-spacing: -0.025em; }
+  .card p { margin-top: 10px; color: var(--muted); font-size: 16px; line-height: 1.5; }
+  .card p code, .step p code, .pg-note code, .install-note code {
+    font-size: 0.88em; background: var(--ice); color: var(--sapphire); padding: 1px 6px; border-radius: 6px;
   }
-  .section-head .label::before { content: ""; width: 18px; height: 1px; background: var(--accent); }
-  .section-head h2 {
-    grid-column: span 7; margin: 0; font-size: clamp(1.75rem, 3vw, 2.35rem); line-height: 1.15;
-    letter-spacing: -0.03em; font-weight: 600;
+  .b-syntax, .b-errors { grid-column: span 3; }
+  .b-zero, .b-expr, .b-repl { grid-column: span 2; }
+  .mini {
+    margin-top: 26px; background: var(--slate); border-radius: 14px; overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.06), 0 14px 30px -12px rgba(15, 23, 42, 0.35);
   }
-  .section-head .desc { grid-column: span 5; margin: 0; color: var(--muted); font-size: 15.5px; }
-  .section-head .desc kbd {
-    font-size: 12px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 1px 5px; color: #C9CEDA;
+  .mini-bar { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 14px; background: #172033; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .mini-bar .dots { gap: 6px; }
+  .mini-bar .dots i { width: 9px; height: 9px; }
+  .mini-bar span { font-family: var(--mono); font-size: 11.5px; color: #64748B; }
+  .mini pre { margin: 0; padding: 16px 18px; font-size: 13.5px; line-height: 1.75; color: var(--code-ink); overflow-x: auto; white-space: pre; }
+  .mini .out { border-top: 1px solid rgba(255,255,255,0.06); background: #0B1220; color: #CBD5E1; padding-top: 12px; padding-bottom: 12px; }
+  .mini .e-head { color: #FCA5A5; }
+  .mini .e-loc { color: #94A3B8; }
+  .mini .e-caret { color: #F87171; }
+  .mini .e-hint { color: #FCD34D; }
+  .stat-zero {
+    margin-top: auto; padding-top: 28px; display: flex; align-items: flex-end; gap: 14px;
   }
+  .stat-zero b {
+    font-size: 112px; line-height: 0.85; font-weight: 700; letter-spacing: -0.06em;
+    background: linear-gradient(180deg, #3B82F6, #1D4ED8); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .stat-zero span { font-size: 15px; color: var(--muted); line-height: 1.35; padding-bottom: 4px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 26px; }
+  .chip {
+    font-family: var(--mono); font-size: 13px; color: var(--sapphire); background: var(--ice);
+    border: 1px solid rgba(0, 113, 227, 0.12); border-radius: 9px; padding: 5px 10px;
+  }
+  .repl-lines { margin-top: auto; padding-top: 26px; }
+  .repl-lines .mini { margin-top: 0; }
+  .repl-lines pre { font-size: 13px; }
+  .repl-lines .pr { color: #60A5FA; }
 
   /* ---------- Playground ---------- */
-  .ide { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--code-bg); }
+  .ide { border-radius: 18px; }
   .ide-tabs {
-    display: flex; align-items: stretch; background: var(--surface); border-bottom: 1px solid var(--line);
-    overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; -webkit-overflow-scrolling: touch;
-    max-width: 100%;
+    display: flex; align-items: stretch; gap: 2px; padding: 0 14px 0 14px; height: 46px;
+    background: linear-gradient(#1B2538, #172033); border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    overflow-x: auto; scrollbar-width: none;
   }
+  .ide-tabs::-webkit-scrollbar { display: none; }
+  .ide-tabs .dots { align-self: center; margin-right: 16px; flex: none; }
   .ide-tabs .tab {
-    flex: none; position: relative; height: 42px; padding: 0 16px; background: transparent; border: 0;
-    border-right: 1px solid var(--line); color: var(--muted); font-family: var(--mono); font-size: 13px;
-    cursor: pointer; white-space: nowrap; transition: color .15s ease, background .15s ease;
+    position: relative; flex: none; border: 0; background: transparent; cursor: pointer;
+    font-family: var(--mono); font-size: 12.5px; color: #94A3B8; padding: 0 16px; height: 100%;
+    border-radius: 0; transition: color .15s ease, background .15s ease;
   }
-  .ide-tabs .tab:hover { color: var(--ink); background: #14171E; }
-  .ide-tabs .tab[aria-selected="true"] { color: var(--ink); background: var(--code-bg); }
-  .ide-tabs .tab[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--accent); }
-  .ide-tabs .tab[aria-selected="true"]::before { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--code-bg); }
+  .ide-tabs .tab:hover { color: #E2E8F0; background: rgba(255,255,255,0.03); }
+  .ide-tabs .tab[aria-selected="true"] { color: #F8FAFC; background: var(--slate); }
+  .ide-tabs .tab[aria-selected="true"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 2px; border-radius: 2px; background: #3B82F6; }
   .ide-tabs .tabs-spacer { flex: 1; min-width: 12px; }
   .ide-tabs .pg-file { display: none; }
 
   .ide-main { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
   .pane { display: flex; flex-direction: column; min-width: 0; }
-  .pane + .pane { border-left: 1px solid var(--line); }
+  .pane + .pane { border-left: 1px solid rgba(255, 255, 255, 0.06); }
   .pane-head {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line-soft);
-    font-family: var(--mono); font-size: 12px; color: var(--faint);
+    height: 34px; padding: 0 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    font-family: var(--mono); font-size: 11.5px; color: #64748B;
   }
-  .pane-head .name { color: var(--muted); }
+  .pane-head .name { color: #94A3B8; }
 
-  .editor-wrap { position: relative; display: flex; height: 440px; background: var(--code-bg); }
-  .editor-wrap:focus-within { box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.55); }
+  .editor-wrap { position: relative; display: flex; height: 460px; background: var(--slate); }
+  .editor-wrap:focus-within { box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.45); }
   .gutter {
-    flex: none; margin: 0; padding: 14px 12px 14px 14px; min-width: 52px; text-align: right;
-    font-family: var(--mono); font-size: 14px; line-height: 1.65; color: #454B5C;
-    border-right: 1px solid var(--line-soft); overflow: hidden; user-select: none; white-space: pre;
+    flex: none; margin: 0; padding: 16px 12px 16px 14px; min-width: 52px; text-align: right;
+    font-family: var(--mono); font-size: 14px; line-height: 1.65; color: #475569;
+    border-right: 1px solid rgba(255, 255, 255, 0.05); overflow: hidden; user-select: none; white-space: pre;
   }
   .code-stack { position: relative; flex: 1; min-width: 0; }
   .hl, #editor {
-    position: absolute; inset: 0; margin: 0; padding: 14px 16px;
+    position: absolute; inset: 0; margin: 0; padding: 16px;
     font-family: var(--mono); font-size: 14px; line-height: 1.65; tab-size: 4;
     white-space: pre; overflow: auto; border: 0; letter-spacing: 0;
   }
-  .hl { color: #D6DAE3; pointer-events: none; scrollbar-width: none; }
+  .hl { color: var(--code-ink); pointer-events: none; scrollbar-width: none; }
   .hl::-webkit-scrollbar { display: none; }
   #editor {
     width: 100%; height: 100%; resize: none; background: transparent; color: transparent;
-    caret-color: var(--ink); outline: none; -webkit-text-fill-color: transparent;
+    caret-color: #F8FAFC; outline: none; -webkit-text-fill-color: transparent;
   }
-  #editor::selection { background: rgba(59, 130, 246, 0.32); -webkit-text-fill-color: transparent; }
+  #editor::selection { background: rgba(59, 130, 246, 0.38); -webkit-text-fill-color: transparent; }
   #editor:focus-visible { outline: none; }
 
   .console {
-    margin: 0; height: 440px; padding: 14px 16px; overflow: auto; background: #0A0B0F;
-    font-family: var(--mono); font-size: 13.5px; line-height: 1.65; color: var(--ink); white-space: pre-wrap; word-break: break-word;
+    margin: 0; height: 460px; padding: 16px 18px; overflow: auto; background: #0B1220;
+    font-family: var(--mono); font-size: 13.5px; line-height: 1.7; color: #E2E8F0; white-space: pre-wrap; word-break: break-word;
   }
-  .console .meta { color: var(--faint); }
-  .console .ok { color: var(--green); }
-  .console .diag { display: block; margin-top: 6px; padding: 8px 12px; border-left: 2px solid var(--red); background: rgba(240, 113, 120, 0.05); }
-  .console .diag .err-head { color: var(--red); }
-  .console .diag .err-loc { color: var(--muted); }
-  .console .diag .err-src { color: #D6DAE3; }
-  .console .diag .err-caret { color: var(--red); }
-  .console .diag .hint { color: #E3C27A; }
+  .console .meta { color: #64748B; }
+  .console .ok { color: #4ADE80; }
+  .console .diag { display: block; margin-top: 6px; padding: 10px 14px; border-left: 2px solid #F87171; border-radius: 0 8px 8px 0; background: rgba(248, 113, 113, 0.07); }
+  .console .diag .err-head { color: #FCA5A5; }
+  .console .diag .err-loc { color: #94A3B8; }
+  .console .diag .err-src { color: #E2E8F0; }
+  .console .diag .err-caret { color: #F87171; }
+  .console .diag .hint { color: #FCD34D; }
 
   .ide-bar {
     display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-    padding: 10px 12px; background: var(--surface); border-top: 1px solid var(--line);
+    padding: 10px 12px; background: #111A2C; border-top: 1px solid rgba(255, 255, 255, 0.06);
   }
   .ide-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .ide-actions .btn-run { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .ide-actions .btn-run:hover { background: var(--accent-2); border-color: var(--accent-2); color: #06101F; }
-  .ide-actions .btn-quiet { background: transparent; border-color: var(--line); color: #C9CEDA; }
-  .ide-actions .btn-quiet:hover { background: var(--elev); border-color: #343A4A; color: var(--ink); }
-  .kbd-hint { font-family: var(--mono); font-size: 11.5px; opacity: .75; margin-left: 2px; }
-  .ide-meta { display: flex; align-items: center; gap: 14px; font-family: var(--mono); font-size: 12.5px; color: var(--faint); }
-  .status { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); }
-  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--faint); }
-  .status.ok { color: #B9D4BC; }
-  .status.ok::before { background: var(--green); }
-  .status.err { color: #F1A3A7; }
-  .status.err::before { background: var(--red); }
-  .pg-note { margin: 16px 0 0; color: var(--faint); font-size: 13.5px; max-width: 70ch; }
-  .pg-note code { font-size: 12.5px; color: var(--muted); }
-
-  /* ---------- Code tour ---------- */
-  .tour { border-top: 1px solid var(--line); }
-  .tour-row {
-    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 28px 32px;
-    padding: 56px 0; border-bottom: 1px solid var(--line); align-items: center;
-  }
-  .tour-copy { grid-column: span 5; padding-right: 16px; }
-  .tour-code { grid-column: span 7; min-width: 0; }
-  .tour-num { font-family: var(--mono); font-size: 12.5px; color: var(--faint); margin: 0 0 12px; }
-  .tour-copy h3 { margin: 0 0 12px; font-size: 22px; line-height: 1.25; letter-spacing: -0.02em; font-weight: 600; }
-  .tour-copy p { margin: 0 0 14px; color: var(--muted); font-size: 15.5px; }
-  .tour-copy ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
-  .tour-copy li { position: relative; padding-left: 18px; color: var(--muted); font-size: 14.5px; }
-  .tour-copy li::before { content: ""; position: absolute; left: 0; top: 0.72em; width: 8px; height: 1px; background: var(--accent); }
-  .tour-copy li code, .tour-copy p code, .step p code, .install-note code {
-    font-size: 0.88em; color: #D6DAE3; background: var(--elev); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px;
-  }
-  .tour-code .code-lines { font-size: 13.5px; }
-
-  .diag-window pre { margin: 0; padding: 16px 18px; font-size: 13.5px; line-height: 1.7; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .diag-window .d-cmd { color: var(--ink); }
-  .diag-window .d-cmd .p { color: var(--accent-2); }
-  .diag-window .d-out { color: #C9CEDA; }
-  .diag-window .d-err { color: var(--red); }
-  .diag-window .d-loc { color: var(--muted); }
-  .diag-window .d-caret { color: var(--red); }
-  .diag-window .d-hint { color: #E3C27A; }
-  .diag-window .d-fix { color: var(--green); }
+  .ide-actions .btn { min-height: 36px; padding: 0 16px; font-size: 14px; border: 0; }
+  .ide-actions .btn-run { background: var(--blue); color: #fff; box-shadow: none; }
+  .ide-actions .btn-run:hover { background: var(--blue-hover); }
+  .ide-actions .btn-quiet { background: rgba(255, 255, 255, 0.07); color: #E2E8F0; }
+  .ide-actions .btn-quiet:hover { background: rgba(255, 255, 255, 0.12); }
+  .kbd-hint { font-family: var(--mono); font-size: 11px; opacity: .75; margin-left: 2px; padding: 1px 5px; border-radius: 5px; background: rgba(255,255,255,0.16); }
+  .ide-meta { display: flex; align-items: center; gap: 16px; font-family: var(--mono); font-size: 12px; color: #64748B; padding-right: 6px; }
+  .status { display: inline-flex; align-items: center; gap: 7px; color: #94A3B8; }
+  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #64748B; }
+  .status.ok { color: #86EFAC; }
+  .status.ok::before { background: #27C93F; }
+  .status.err { color: #FCA5A5; }
+  .status.err::before { background: #F87171; }
+  .pg-note { margin: 22px auto 0; max-width: 760px; text-align: center; color: var(--muted); font-size: 14.5px; line-height: 1.55; }
 
   /* ---------- Install ---------- */
-  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); border-top: 1px solid var(--line); }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
   .step {
-    padding: 28px 0; border-bottom: 1px solid var(--line); min-width: 0; position: relative;
-    display: grid; grid-template-columns: 150px minmax(0, 1fr) minmax(0, 520px); column-gap: 32px; align-items: start;
+    background: #fff; border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow);
+    padding: 30px; display: flex; flex-direction: column; min-width: 0;
   }
-  .step:last-child { border-bottom: 0; }
-  .step-num { grid-column: 1; }
-  .step h3, .step p { grid-column: 2; }
-  .step .cmd { grid-column: 3; grid-row: 1 / span 3; align-self: center; }
-  .step-num { font-family: var(--mono); font-size: 12.5px; color: var(--accent-2); display: block; margin-bottom: 14px; }
-  .step h3 { margin: 0 0 8px; font-size: 18px; font-weight: 600; letter-spacing: -0.015em; }
-  .step p { margin: 0 0 18px; color: var(--muted); font-size: 14.5px; }
-  .step .cmd { height: 40px; }
-  .step .cmd code { padding-left: 14px; }
-  .install-note { margin: 32px 0 0; color: var(--muted); font-size: 14.5px; }
-  .install-note a { color: var(--accent-2); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(96,165,250,.4); }
-  .install-note a:hover { text-decoration-color: var(--accent-2); }
+  .step-num {
+    display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%;
+    background: var(--ice); color: var(--sapphire); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums;
+    margin-bottom: 20px;
+  }
+  .step h3 { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; }
+  .step p { margin-top: 8px; color: var(--muted); font-size: 15.5px; line-height: 1.5; flex: 1; }
+  .cmd {
+    margin-top: 22px; display: flex; align-items: center; gap: 8px; min-width: 0;
+    background: var(--slate); color: #E2E8F0; border-radius: 12px; padding: 6px 6px 6px 14px;
+    font-family: var(--mono); font-size: 12.5px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05), 0 10px 24px -12px rgba(15, 23, 42, 0.35);
+  }
+  .cmd .prompt { color: #60A5FA; flex: none; user-select: none; }
+  .cmd { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; }
+  .cmd code { flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: normal; padding: 4px 0; line-height: 1.55; }
+  .cmd .nw { white-space: nowrap; }
+  .cmd code::-webkit-scrollbar { display: none; }
+  .copy {
+    flex: none; display: inline-flex; align-items: center; gap: 6px; border: 0; cursor: pointer;
+    background: rgba(255, 255, 255, 0.08); color: #E2E8F0; border-radius: 8px; padding: 7px 10px;
+    font-family: var(--sans); font-size: 12.5px; font-weight: 500; transition: background .15s ease;
+  }
+  .copy:hover { background: rgba(255, 255, 255, 0.15); }
+  .copy svg { width: 14px; height: 14px; }
+  .install-note { margin: 32px auto 0; text-align: center; color: var(--muted); font-size: 15px; }
+  .install-note code { white-space: nowrap; }
 
   /* ---------- Footer ---------- */
-  .site-footer { padding: 36px 0; }
-  .foot { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+  .site-footer { background: #fff; border-top: 1px solid var(--line); }
+  .foot { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 32px 0; }
   .foot-brand { display: flex; align-items: center; gap: 12px; }
-  .foot-brand img { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--line); }
-  .foot-brand .name { font-weight: 600; font-size: 14.5px; }
-  .foot-brand .name span { font-family: var(--mono); font-weight: 500; font-size: 12px; color: var(--muted); margin-left: 4px; }
-  .foot-brand small { display: block; color: var(--faint); font-size: 12.5px; }
-  .foot-links { display: flex; gap: 22px; flex-wrap: wrap; }
-  .foot-links a { color: var(--muted); font-size: 14px; }
-  .foot-links a:hover { color: var(--ink); }
+  .foot-brand img { width: 28px; height: 28px; border-radius: 8px; box-shadow: 0 0 0 1px rgba(0,0,0,0.06); }
+  .foot-brand .name { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
+  .foot-brand .name span { color: var(--muted); font-weight: 400; }
+  .foot-brand small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 1px; }
+  .foot-links { display: flex; gap: 24px; font-size: 13.5px; color: var(--ink-2); }
+  .foot-links a:hover { color: var(--blue); }
 
   .toast {
-    position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 8px);
-    background: var(--elev); color: var(--ink); border: 1px solid var(--line); border-radius: 6px;
-    padding: 8px 14px; font-size: 13.5px; opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease; z-index: 80;
+    position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 12px); z-index: 80;
+    background: rgba(29, 29, 31, 0.92); color: #fff; font-size: 14px; padding: 10px 18px; border-radius: 999px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.18); opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease;
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
   /* ---------- Tablet ---------- */
-  @media (max-width: 1023px) {
-    :root { --gutter-x: 28px; }
-    .hero-grid { grid-template-columns: minmax(0, 1fr); padding: 64px 0 64px; gap: 44px; }
-    .hero-copy, .hero-visual { grid-column: auto; padding-right: 0; }
-    .hero-copy { max-width: 640px; }
-    .lead { font-size: 17px; }
-    .section { padding: 76px 0; }
-    .section-head h2 { grid-column: span 12; }
-    .section-head .desc { grid-column: span 12; max-width: 60ch; }
-    .ide-main { grid-template-columns: minmax(0, 1fr); }
-    .pane + .pane { border-left: 0; border-top: 1px solid var(--line); }
-    .editor-wrap { height: 380px; }
-    .console { height: 260px; }
-    .tour-row { grid-template-columns: minmax(0, 1fr); padding: 44px 0; gap: 24px; }
-    .tour-copy, .tour-code { grid-column: auto; padding-right: 0; }
-    .tour-copy { max-width: 60ch; }
-    .steps { grid-template-columns: minmax(0, 1fr); }
-    .step { padding: 28px 0; grid-template-columns: 150px minmax(0, 1fr); column-gap: 24px; }
-    .step .cmd { grid-column: 2; grid-row: auto; max-width: 560px; }
-    .step:last-child { border-bottom: 0; }
-    .step-num { grid-row: span 3; margin: 4px 0 0; }
-    .step .cmd { max-width: 520px; }
-    .spec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .spec { padding: 22px 24px; }
-    .spec:nth-child(odd) { border-left: 0; padding-left: 0; }
-    .spec:nth-child(n+3) { border-top: 1px solid var(--line); }
+  @media (max-width: 1024px) {
+    :root { --gx: 28px; }
+    .hero { padding: 72px 0 96px; }
+    .section { padding: 96px 0; }
+    .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .b-syntax, .b-errors { grid-column: span 1; }
+    .b-zero, .b-expr, .b-repl { grid-column: span 1; }
+    .b-repl { grid-column: span 2; }
+    .b-repl .repl-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: center; }
+    .b-repl .repl-lines { margin-top: 0; padding-top: 0; }
+    .steps { grid-template-columns: minmax(0, 1fr); max-width: 640px; margin-inline: auto; }
   }
 
   /* ---------- Phone ---------- */
-  @media (max-width: 640px) {
-    :root { --gutter-x: 18px; }
+  @media (max-width: 734px) {
+    :root { --gx: 20px; }
     .menu-toggle { display: inline-flex; }
     .nav {
       position: absolute; left: 0; right: 0; top: 100%;
-      flex-direction: column; align-items: stretch; gap: 2px;
-      padding: 8px var(--gutter-x) 14px; background: var(--bg); border-bottom: 1px solid var(--line);
-      transform: translateY(-6px); opacity: 0; visibility: hidden; pointer-events: none;
-      transition: opacity .18s ease, transform .18s ease, visibility .18s;
+      flex-direction: column; align-items: stretch; gap: 0;
+      padding: 6px var(--gx) 18px; background: #FFFFFF;
+      -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--line); box-shadow: 0 20px 40px -20px rgba(15, 23, 42, 0.18); background-color: #fff;
+      transform: translateY(-8px); opacity: 0; visibility: hidden; pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease, visibility .2s;
     }
     .nav.open { transform: none; opacity: 1; visibility: visible; pointer-events: auto; }
-    .nav a { padding: 12px 4px; font-size: 16px; border-radius: 0; border-bottom: 1px solid var(--line-soft); }
+    .nav a { padding: 14px 2px; font-size: 17px; color: var(--ink); border-radius: 0; border-bottom: 1px solid var(--line-soft); }
     .nav a:hover { background: transparent; }
-    .nav a.nav-gh { margin: 10px 0 0; padding: 10px 12px; justify-content: center; border: 1px solid var(--line); border-radius: 6px; font-size: 15px; }
+    .nav a.nav-gh { margin: 14px 0 0; padding: 12px 16px; justify-content: center; border-radius: 999px; font-size: 16px; border-bottom: 0; }
 
-    .hero-grid { padding: 44px 0 44px; gap: 32px; }
-    .eyebrow { margin-bottom: 16px; font-size: 12px; }
-    h1 { font-size: 2.15rem; }
-    .lead { font-size: 16px; margin-bottom: 26px; }
-    .hero-cta .btn { flex: 1 1 auto; }
-    .hero-cmd { max-width: none; }
-    .cmd { font-size: 12.5px; }
-    .cmd .copy span { display: none; }
-    .code-lines { font-size: 12.5px; }
+    .hero { padding: 52px 0 72px; }
+    .hero-emblem { width: 56px; height: 56px; border-radius: 16px; margin-bottom: 22px; }
+    .eyebrow { font-size: 11.5px; margin-bottom: 14px; }
+    h1 { font-size: 44px; }
+    .lead { font-size: 18px; margin-top: 18px; }
+    .hero-cta { margin-top: 28px; width: 100%; }
+    .hero-cta .btn { flex: 1 1 100%; }
+    .hero-window { margin-top: 44px; }
+    .hero-split { grid-template-columns: minmax(0, 1fr); }
+    .hero-out { border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+    .mac { border-radius: 14px; }
+    .mac-right { display: none; }
+    .code-lines, .hero-out pre { font-size: 12.5px; }
     .code-lines .ln::before { width: 36px; padding-right: 12px; }
-    .window-foot { padding-left: 14px; }
-    .window-foot .meta-hide { display: none; }
+    .mac-foot { flex-wrap: wrap; padding: 10px 12px; }
+    .mac-foot .meta-hide { display: none; }
 
-    .spec dt { font-size: 19px; }
-    .spec dd { font-size: 13px; }
-    .spec { padding: 18px 16px; }
-    .spec:nth-child(odd) { padding-left: 0; }
+    .section { padding: 72px 0; }
+    .section-head { margin-bottom: 36px; }
+    .section-head .desc { font-size: 17px; }
+    .bento { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .b-repl { grid-column: span 1; }
+    .b-repl .repl-inner { display: block; }
+    .b-repl .repl-lines { margin-top: 22px; }
+    .card, .step { padding: 24px; border-radius: 20px; }
+    .card h3 { font-size: 22px; }
+    .mini pre { font-size: 12.5px; padding: 14px; }
+    .stat-zero b { font-size: 96px; }
 
-    .section { padding: 60px 0; }
-    .section-head { margin-bottom: 28px; }
-    .ide-tabs .tab { height: 44px; padding: 0 14px; }
-    .editor-wrap { height: 340px; }
+    .ide-tabs { padding: 0 12px; }
+    .ide-tabs .dots { margin-right: 10px; }
+    .ide-tabs .tab { padding: 0 12px; }
+    .ide-main { grid-template-columns: minmax(0, 1fr); }
+    .pane + .pane { border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+    .editor-wrap { height: 360px; }
     .gutter { font-size: 16px; min-width: 44px; padding: 12px 8px 12px 10px; }
     .hl, #editor { font-size: 16px; padding: 12px; }
-    .console { height: 230px; font-size: 14px; padding: 12px; }
+    .console { height: 240px; font-size: 14px; padding: 14px; }
     .ide-bar { padding: 10px; }
     .ide-actions { width: 100%; }
-    .ide-actions .btn { flex: 1 1 0; }
+    .ide-actions .btn { flex: 1 1 0; padding: 0 10px; }
     .ide-meta { width: 100%; justify-content: space-between; }
     .kbd-hint { display: none; }
 
-    .tour-row { padding: 36px 0; }
-    .tour-copy h3 { font-size: 20px; }
-    .tour-code .code-lines, .diag-window pre { font-size: 12.5px; }
-    .step { grid-template-columns: minmax(0, 1fr); padding: 24px 0; }
-    .step h3, .step p, .step .cmd { grid-column: 1; }
-    .step-num { margin-bottom: 8px; }
     .foot { flex-direction: column; align-items: flex-start; }
+    .install-note code { white-space: normal; }
+  }
+  @media (max-width: 380px) {
+    h1 { font-size: 40px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; }
   }
 </style>
 </head>
@@ -458,17 +475,17 @@
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="#inicio" aria-label="Sapphire, inicio">
-        <img src="./sapphire-logo.jpg" alt="" width="26" height="26" />
+        <img src="./sapphire-logo.jpg" alt="" width="28" height="28" />
         <span>Sapphire</span>
-        <span class="ver">0.1.0</span>
+        <span class="ver">v0.1.0</span>
       </a>
       <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="navLinks">
         <svg class="i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         <svg class="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
       <nav class="nav" id="navLinks" aria-label="Navegación principal">
+        <a href="#sintaxis">Por qué Sapphire</a>
         <a href="#playground">Playground</a>
-        <a href="#sintaxis">Sintaxis</a>
         <a href="#instalar">Instalar</a>
         <a class="nav-gh" href="https://github.com/ghost-2424/sapphire-lang" target="_blank" rel="noopener">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.26 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
@@ -480,32 +497,26 @@
 
   <main>
     <section class="hero" id="inicio">
-      <div class="wrap hero-grid">
-        <div class="hero-copy">
-          <p class="eyebrow">Lenguaje de programación · Escrito en Rust</p>
-          <h1>Un lenguaje claro para empezar y crecer.</h1>
-          <p class="lead">Sapphire combina la estructura de <strong>Rust</strong> con la legibilidad de <strong>Ruby</strong>. No tiene dependencias externas y, cuando algo falla, te explica el error en español.</p>
-          <div class="hero-cta">
-            <a class="btn btn-primary" href="#playground">Abrir Playground</a>
-            <a class="btn btn-secondary" href="https://github.com/ghost-2424/sapphire-lang" target="_blank" rel="noopener">GitHub</a>
-          </div>
-          <div class="cmd hero-cmd">
-            <span class="prompt" aria-hidden="true">$</span>
-            <code>git clone https://github.com/ghost-2424/sapphire-lang.git</code>
-            <button class="copy copy-btn" type="button" data-copy="git clone https://github.com/ghost-2424/sapphire-lang.git" aria-label="Copiar comando de clonación">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
-              <span>Copiar</span>
-            </button>
-          </div>
+      <div class="wrap hero-inner">
+        <img class="hero-emblem" src="./sapphire-logo.jpg" alt="Logo de Sapphire" width="64" height="64" />
+        <p class="eyebrow">Lenguaje de programación · Hecho en Rust</p>
+        <h1>Programar debería sentirse natural.</h1>
+        <p class="lead">Sapphire une la expresividad de Ruby con la estructura de Rust.<br />Errores claros en español y cero dependencias para aprender sin fricción.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#playground">Probar en el Playground</a>
+          <a class="btn btn-light" href="https://github.com/ghost-2424/sapphire-lang" target="_blank" rel="noopener">Ver en GitHub <span class="arr" aria-hidden="true">→</span></a>
         </div>
 
-        <div class="hero-visual">
-          <div class="window">
-            <div class="window-bar">
-              <span class="file">hello.sph</span>
-              <span>sapphire run</span>
-            </div>
-            <pre class="code-lines" id="heroCode"><code><span class="ln"><span class="tok-c">// hello.sph — tu primer programa</span></span>
+        <div class="mac hero-window">
+          <div class="mac-bar">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="mac-title">hello.sph</span>
+            <span class="mac-right">sapphire run</span>
+          </div>
+          <div class="hero-split">
+            <div class="hero-code">
+              <div class="pane-label"><span>hello.sph</span><span>Sapphire</span></div>
+              <pre class="code-lines" id="heroCode"><code><span class="ln"><span class="tok-c">// hello.sph — tu primer programa</span></span>
 <span class="ln"><span class="tok-k">let</span> nombre = <span class="tok-s">"Alex"</span></span>
 <span class="ln"><span class="tok-k">let</span> numeros = [1, 2, 3, 4, 5]</span>
 <span class="ln"></span>
@@ -518,41 +529,107 @@
 <span class="ln"><span class="tok-b">say</span>(<span class="tok-s">"¡Hola, <span class="tok-i">#{nombre}</span>!"</span>)</span>
 <span class="ln"><span class="tok-b">say</span>(<span class="tok-s">"Dobles mayores que 4: <span class="tok-i">#{grandes}</span>"</span>)</span>
 <span class="ln"><span class="tok-b">say</span>(<span class="tok-s">"Suma: <span class="tok-i">#{grandes.sum()}</span>"</span>)</span></code></pre>
-            <div class="output-block">
-              <div class="output-label">Salida</div>
+            </div>
+            <div class="hero-out">
+              <div class="pane-label"><span>Salida</span><span>stdout</span></div>
               <pre><span class="p">$</span> sapphire run hello.sph
 ¡Hola, Alex!
 Dobles mayores que 4: [6, 8, 10]
-Suma: 24</pre>
+Suma: 24
+
+<span class="dim">Proceso terminado sin errores</span>
+<span class="p">$</span> <span class="cursor" aria-hidden="true"></span></pre>
             </div>
-            <div class="window-foot">
-              <span class="meta-hide">examples/hello.sph</span>
-              <button class="link-btn" type="button" id="tryHero">Probar este código <span aria-hidden="true">→</span></button>
-            </div>
+          </div>
+          <div class="mac-foot">
+            <span class="ok-dot meta-hide">examples/hello.sph · se ejecuta en tu navegador</span>
+            <button class="link-btn" type="button" id="tryHero">Cargar en el Playground <span aria-hidden="true">→</span></button>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="specs" aria-label="Datos del lenguaje">
-      <dl class="wrap spec-grid">
-        <div class="spec"><dt>0</dt><dd>Dependencias externas</dd></div>
-        <div class="spec"><dt>Rust</dt><dd>Binario nativo rápido</dd></div>
-        <div class="spec"><dt>ES</dt><dd>Errores con línea y pista</dd></div>
-        <div class="spec"><dt>MIT</dt><dd>Código abierto</dd></div>
-      </dl>
+    <section class="section alt" id="sintaxis">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="label">Por qué Sapphire</p>
+          <h2>Diseñado para aprender rápido y llegar lejos</h2>
+          <p class="desc">Una sintaxis que se lee casi como una frase, mensajes de error que te enseñan y la potencia de Rust cuando tus proyectos crecen.</p>
+        </div>
+
+        <div class="bento">
+          <article class="card b-syntax">
+            <h3>Sintaxis limpia, sin ruido</h3>
+            <p>Sin puntos y comas obligatorios ni código repetitivo. Guardas valores con <code>let</code>, muestras resultados con <code>say</code> e insertas variables dentro del texto con <code>"#{...}"</code>.</p>
+            <div class="mini">
+              <div class="mini-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>hola.sph</span></div>
+              <pre><span class="tok-k">let</span> nombre = <span class="tok-s">"Alex"</span>
+<span class="tok-k">let</span> lenguaje = <span class="tok-s">"Sapphire"</span>
+
+<span class="tok-b">say</span>(<span class="tok-s">"¡Hola, <span class="tok-i">#{nombre}</span>! Bienvenido a <span class="tok-i">#{lenguaje}</span>"</span>)</pre>
+              <pre class="out">¡Hola, Alex! Bienvenido a Sapphire</pre>
+            </div>
+          </article>
+
+          <article class="card b-errors">
+            <h3>Errores claros en español</h3>
+            <p>Cuando algo falla, Sapphire te dice qué pasó, señala la línea y la columna exactas y te sugiere cómo arreglarlo.</p>
+            <div class="mini">
+              <div class="mini-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>terminal</span></div>
+              <pre><span class="e-head">RuntimeError: no puedes cambiar la variable 'x' porque es inmutable</span>
+<span class="e-loc">  --&gt; línea 2, columna 1</span>
+<span class="e-loc">  |</span>
+2 | x = 2
+<span class="e-loc">  |</span> <span class="e-caret">^</span>
+<span class="e-hint">Sugerencia: declárala como 'let mut x = ...' si quieres modificarla</span></pre>
+            </div>
+          </article>
+
+          <article class="card b-zero">
+            <h3>Cero dependencias</h3>
+            <p>Un solo binario nativo escrito en Rust, sin librerías externas. Lo compilas y funciona.</p>
+            <div class="stat-zero"><b>0</b><span>dependencias<br />externas</span></div>
+          </article>
+
+          <article class="card b-expr">
+            <h3>Expresividad estilo Ruby + estructura Rust</h3>
+            <p>Pipelines, métodos encadenables y, cuando lo necesites, tipos de datos y decisiones claras.</p>
+            <div class="chips"><span class="chip">|&gt;</span><span class="chip">.times</span><span class="chip">struct</span><span class="chip">enum</span><span class="chip">match</span></div>
+          </article>
+
+          <article class="card b-repl">
+            <div class="repl-inner">
+              <div>
+                <h3>REPL con <span style="font-family:var(--mono);font-weight:500">:tutorial</span> incluido</h3>
+                <p>Abre la consola interactiva de Sapphire y escribe <code>:tutorial</code> para aprender paso a paso, sin salir de la terminal.</p>
+              </div>
+              <div class="repl-lines">
+                <div class="mini">
+                  <div class="mini-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>sapphire repl</span></div>
+                  <pre><span class="pr">sapphire&gt;</span> :tutorial
+<span class="tok-c">Lección 1 de 5 · Variables</span>
+<span class="pr">sapphire&gt;</span> <span class="tok-k">let</span> edad = <span class="tok-n">16</span>
+<span class="pr">sapphire&gt;</span> <span class="tok-b">say</span>(edad)
+16</pre>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
     </section>
 
     <section class="section" id="playground">
       <div class="wrap">
         <div class="section-head">
           <p class="label">Playground</p>
-          <h2>Prueba Sapphire en tu navegador</h2>
-          <p class="desc">Elige un archivo de ejemplo o escribe tu propio código y presiona Ejecutar. No necesitas instalar nada.</p>
+          <h2>Pruébalo ahora, sin instalar nada</h2>
+          <p class="desc">Elige un ejemplo o escribe tu propio código y presiona Ejecutar. Todo corre directamente en tu navegador.</p>
         </div>
 
-        <div class="ide">
+        <div class="mac ide">
           <div class="ide-tabs" role="tablist" aria-label="Ejemplos de Sapphire">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
             <button class="tab" type="button" role="tab" data-example="principiante" aria-selected="true">principiante.sph</button>
             <button class="tab" type="button" role="tab" data-example="pipelines" aria-selected="false">pipelines.sph</button>
             <button class="tab" type="button" role="tab" data-example="bucles" aria-selected="false">bucles.sph</button>
@@ -579,7 +656,7 @@ Suma: 24</pre>
           <div class="ide-bar">
             <div class="ide-actions">
               <button class="btn btn-sm btn-run" type="button" id="runBtn">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>
                 Ejecutar <span class="kbd-hint" id="kbdHint">Ctrl↵</span>
               </button>
               <button class="btn btn-sm btn-quiet" type="button" id="clearBtn">Limpiar</button>
@@ -591,180 +668,35 @@ Suma: 24</pre>
             </div>
           </div>
         </div>
-        <p class="pg-note">El playground es una versión ligera de Sapphire para aprender lo básico: variables, textos, listas, condiciones, bucles, funciones y pipelines. Para usar todo el lenguaje (<code>struct</code>, <code>enum</code>, <code>match</code>…) instálalo en tu computadora.</p>
+        <p class="pg-note">El Playground es una versión ligera de Sapphire para aprender lo básico: variables, textos, listas, condiciones, bucles, funciones y pipelines. Para usar todo el lenguaje (<code>struct</code>, <code>enum</code>, <code>match</code>…) instálalo en tu computadora.</p>
       </div>
     </section>
 
-    <section class="section" id="sintaxis">
+    <section class="section alt" id="instalar">
       <div class="wrap">
         <div class="section-head">
-          <p class="label">Sintaxis</p>
-          <h2>¿Por qué Sapphire?</h2>
-          <p class="desc">Cuatro cosas que vas a notar desde el primer archivo: poco ruido, datos que se leen de corrido, errores que explican y estructura cuando el proyecto crece.</p>
-        </div>
-
-        <div class="tour">
-          <article class="tour-row">
-            <div class="tour-copy">
-              <p class="tour-num">01</p>
-              <h3>Sintaxis sin ruido</h3>
-              <p>Escribes lo necesario y nada más. Los puntos y comas son opcionales, y los tipos también: los agregas cuando te ayudan.</p>
-              <ul>
-                <li><code>let</code> guarda un valor; <code>let mut</code> permite cambiarlo.</li>
-                <li><code>say(...)</code> muestra un mensaje en pantalla.</li>
-                <li><code>"#{...}"</code> inserta valores dentro de un texto.</li>
-              </ul>
-            </div>
-            <div class="tour-code">
-              <div class="window">
-                <div class="window-bar"><span class="file">bienvenida.sph</span><span>sintaxis</span></div>
-                <pre class="code-lines"><code><span class="ln"><span class="tok-c">// Los ; son opcionales y los tipos también</span></span>
-<span class="ln"><span class="tok-k">let</span> ciudad = <span class="tok-s">"San Juan"</span></span>
-<span class="ln"><span class="tok-k">let mut</span> visitas: <span class="tok-t">Int</span> = <span class="tok-n">0</span>;</span>
-<span class="ln"></span>
-<span class="ln">visitas += <span class="tok-n">1</span></span>
-<span class="ln"><span class="tok-b">say</span>(<span class="tok-s">"Bienvenido a <span class="tok-i">#{ciudad}</span>"</span>)</span>
-<span class="ln"><span class="tok-b">say</span>(<span class="tok-s">"Visita número <span class="tok-i">#{visitas}</span>"</span>)</span></code></pre>
-                <div class="output-block"><pre><span class="tok-c"># salida</span>
-Bienvenido a San Juan
-Visita número 1</pre></div>
-              </div>
-            </div>
-          </article>
-
-          <article class="tour-row">
-            <div class="tour-copy">
-              <p class="tour-num">02</p>
-              <h3>Pipelines y colecciones</h3>
-              <p>Las listas tienen métodos que se encadenan, igual que en Ruby. Y el operador <code>|&gt;</code> pasa el resultado de la izquierda a la función de la derecha.</p>
-              <ul>
-                <li><code>.filter</code> se queda con lo que cumple una condición.</li>
-                <li><code>.map</code> transforma cada elemento.</li>
-                <li><code>.times</code> repite un bloque varias veces.</li>
-              </ul>
-            </div>
-            <div class="tour-code">
-              <div class="window">
-                <div class="window-bar"><span class="file">precios.sph</span><span>colecciones</span></div>
-                <pre class="code-lines"><code><span class="ln"><span class="tok-k">let</span> precios = [<span class="tok-n">12</span>, <span class="tok-n">7</span>, <span class="tok-n">30</span>, <span class="tok-n">4</span>, <span class="tok-n">18</span>]</span>
-<span class="ln"></span>
-<span class="ln"><span class="tok-k">let</span> caros = precios</span>
-<span class="ln">    .<span class="tok-b">filter</span>(|p| p &gt;= <span class="tok-n">10</span>)</span>
-<span class="ln">    .<span class="tok-b">map</span>(|p| p * <span class="tok-n">2</span>)</span>
-<span class="ln"></span>
-<span class="ln"><span class="tok-b">say</span>(caros)</span>
-<span class="ln"><span class="tok-b">say</span>(<span class="tok-s">"Cuántos: <span class="tok-i">#{caros |&gt; len}</span>"</span>)</span>
-<span class="ln"><span class="tok-b">say</span>(<span class="tok-s">"Total: <span class="tok-i">#{caros.sum()}</span>"</span>)</span>
-<span class="ln"></span>
-<span class="ln"><span class="tok-n">3</span>.<span class="tok-b">times</span>(|i| <span class="tok-b">say</span>(<span class="tok-s">"vuelta <span class="tok-i">#{i + 1}</span>"</span>))</span></code></pre>
-                <div class="output-block"><pre><span class="tok-c"># salida</span>
-[24, 60, 36]
-Cuántos: 3
-Total: 120
-vuelta 1
-vuelta 2
-vuelta 3</pre></div>
-              </div>
-            </div>
-          </article>
-
-          <article class="tour-row">
-            <div class="tour-copy">
-              <p class="tour-num">03</p>
-              <h3>Errores que enseñan en español</h3>
-              <p>Si algo falla, Sapphire te dice qué pasó, en qué línea y columna, y marca el lugar exacto con <code>^</code>. El mismo mensaje incluye una sugerencia para arreglarlo.</p>
-              <ul>
-                <li>El mensaje está en español, no en inglés técnico.</li>
-                <li>Aquí el nombre <code>nombres</code> tiene una letra de más.</li>
-              </ul>
-            </div>
-            <div class="tour-code">
-              <div class="window diag-window">
-                <div class="window-bar"><span class="file">saludo.sph</span><span>diagnóstico</span></div>
-                <pre><span class="d-cmd"><span class="p">$</span> sapphire run saludo.sph</span>
-<span class="d-out">Hola, Alex</span>
- <span class="d-err">RuntimeError: la variable 'nombres' no existe todavía (Sugerencia: créala primero con 'let nombres = ...')</span>
-<span class="d-loc">  --&gt; saludo.sph:3:20</span>
-<span class="d-loc">  |</span>
-<span class="d-loc">3 |</span> say("Bienvenido, #{<span class="d-err">nombres</span>}")
-<span class="d-loc">  |</span>                    <span class="d-caret">^</span></pre>
-              </div>
-            </div>
-          </article>
-
-          <article class="tour-row">
-            <div class="tour-copy">
-              <p class="tour-num">04</p>
-              <h3>Estructura cuando creces</h3>
-              <p>Cuando tus programas se hacen grandes, Sapphire tiene las herramientas de Rust: tipos propios, métodos, decisiones por casos y valores que pueden faltar o fallar.</p>
-              <ul>
-                <li><code>struct</code> e <code>impl</code> para datos y sus métodos.</li>
-                <li><code>enum</code> y <code>match</code> para elegir según el caso.</li>
-                <li><code>Option</code> y <code>Result</code> para valores ausentes o errores.</li>
-              </ul>
-            </div>
-            <div class="tour-code">
-              <div class="window">
-                <div class="window-bar"><span class="file">jugador.sph</span><span>estructuras</span></div>
-                <pre class="code-lines"><code><span class="ln"><span class="tok-k">struct</span> <span class="tok-t">Jugador</span> {</span>
-<span class="ln">    nombre: <span class="tok-t">String</span>,</span>
-<span class="ln">    vida: <span class="tok-t">Int</span>,</span>
-<span class="ln">}</span>
-<span class="ln"></span>
-<span class="ln"><span class="tok-k">impl</span> <span class="tok-t">Jugador</span> {</span>
-<span class="ln">    <span class="tok-k">fn</span> <span class="tok-f">esta_vivo</span>(self) -&gt; <span class="tok-t">Bool</span> {</span>
-<span class="ln">        self.vida &gt; <span class="tok-n">0</span></span>
-<span class="ln">    }</span>
-<span class="ln">}</span>
-<span class="ln"></span>
-<span class="ln"><span class="tok-k">enum</span> <span class="tok-t">Estado</span> {</span>
-<span class="ln">    Activo,</span>
-<span class="ln">    Derrotado,</span>
-<span class="ln">}</span>
-<span class="ln"></span>
-<span class="ln"><span class="tok-k">fn</span> <span class="tok-f">describir</span>(e: <span class="tok-t">Estado</span>) -&gt; <span class="tok-t">String</span> {</span>
-<span class="ln">    <span class="tok-k">match</span> e {</span>
-<span class="ln">        Estado::Activo =&gt; <span class="tok-s">"sigue en pie"</span>,</span>
-<span class="ln">        Estado::Derrotado =&gt; <span class="tok-s">"fuera de combate"</span>,</span>
-<span class="ln">    }</span>
-<span class="ln">}</span>
-<span class="ln"></span>
-<span class="ln"><span class="tok-k">let</span> kai = Jugador { nombre: <span class="tok-s">"Kai"</span>, vida: <span class="tok-n">20</span> }</span>
-<span class="ln"><span class="tok-b">say</span>(<span class="tok-s">"<span class="tok-i">#{kai.nombre}</span>: <span class="tok-i">#{describir(Estado::Activo)}</span>"</span>)</span></code></pre>
-                <div class="output-block"><pre><span class="tok-c"># salida</span>
-Kai: sigue en pie</pre></div>
-              </div>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="instalar">
-      <div class="wrap">
-        <div class="section-head">
-          <p class="label">Instalar</p>
-          <h2>Instalación y REPL</h2>
-          <p class="desc">Tres pasos. Solo necesitas <a href="https://rustup.rs/" target="_blank" rel="noopener" style="color:var(--accent-2)">Rust y Cargo</a> instalados en tu computadora.</p>
+          <p class="label">Instalación</p>
+          <h2>Empieza en 3 pasos</h2>
+          <p class="desc">Solo necesitas Git y Rust. En unos minutos tendrás Sapphire funcionando en tu computadora.</p>
         </div>
         <ol class="steps">
           <li class="step">
-            <span class="step-num">01 — Descargar</span>
-            <h3>Descarga el código</h3>
-            <p>Clona el repositorio de Sapphire desde GitHub.</p>
-            <div class="cmd"><code>git clone https://github.com/ghost-2424/sapphire-lang.git</code><button class="copy copy-btn" type="button" data-copy="git clone https://github.com/ghost-2424/sapphire-lang.git">Copiar</button></div>
+            <span class="step-num">01</span>
+            <h3>Clona</h3>
+            <p>Descarga el código de Sapphire desde GitHub.</p>
+            <div class="cmd"><code><span class="prompt" aria-hidden="true">$</span> git clone <span class="nw">https://github.com/</span><wbr><span class="nw">ghost-2424/sapphire-lang.git</span></code><button class="copy copy-btn" type="button" data-copy="git clone https://github.com/ghost-2424/sapphire-lang.git" aria-label="Copiar comando de clonación"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Copiar</span></button></div>
           </li>
           <li class="step">
-            <span class="step-num">02 — Compilar</span>
-            <h3>Compílalo</h3>
+            <span class="step-num">02</span>
+            <h3>Compila</h3>
             <p>Entra en la carpeta <code>sapphire-lang</code> y compila la versión optimizada.</p>
-            <div class="cmd"><code>cargo build --release</code><button class="copy copy-btn" type="button" data-copy="cargo build --release">Copiar</button></div>
+            <div class="cmd"><code><span class="prompt" aria-hidden="true">$</span> cargo build --release</code><button class="copy copy-btn" type="button" data-copy="cargo build --release" aria-label="Copiar comando de compilación"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Copiar</span></button></div>
           </li>
           <li class="step">
-            <span class="step-num">03 — Probar</span>
-            <h3>Abre el REPL</h3>
-            <p>Inicia la consola interactiva y escribe <code>:tutorial</code> para aprender paso a paso.</p>
-            <div class="cmd"><code>./target/release/sapphire repl</code><button class="copy copy-btn" type="button" data-copy="./target/release/sapphire repl">Copiar</button></div>
+            <span class="step-num">03</span>
+            <h3>Empieza con :tutorial</h3>
+            <p>Abre la consola interactiva y escribe <code>:tutorial</code> para aprender paso a paso.</p>
+            <div class="cmd"><code><span class="prompt" aria-hidden="true">$</span> <span class="nw">./target/release/</span><wbr><span class="nw">sapphire repl</span></code><button class="copy copy-btn" type="button" data-copy="./target/release/sapphire repl" aria-label="Copiar comando del REPL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Copiar</span></button></div>
           </li>
         </ol>
         <p class="install-note">Para ejecutar un archivo: <code>./target/release/sapphire run examples/principiante.sph</code></p>
@@ -775,7 +707,7 @@ Kai: sigue en pie</pre></div>
   <footer class="site-footer">
     <div class="wrap foot">
       <div class="foot-brand">
-        <img src="./sapphire-logo.jpg" alt="Logo de Sapphire" width="26" height="26" />
+        <img src="./sapphire-logo.jpg" alt="Logo de Sapphire" width="28" height="28" />
         <div>
           <div class="name">Sapphire <span>0.1.0</span></div>
           <small>© 2026 Sapphire Contributors · Licencia MIT</small>
@@ -783,8 +715,8 @@ Kai: sigue en pie</pre></div>
       </div>
       <div class="foot-links">
         <a href="https://github.com/ghost-2424/sapphire-lang" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://github.com/ghost-2424/sapphire-lang/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a>
-        <a href="https://github.com/ghost-2424/sapphire-lang/blob/main/LICENSE" target="_blank" rel="noopener">LICENSE</a>
+        <a href="https://github.com/ghost-2424/sapphire-lang/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contribuir</a>
+        <a href="https://github.com/ghost-2424/sapphire-lang/blob/main/LICENSE" target="_blank" rel="noopener">Licencia MIT</a>
       </div>
     </div>
   </footer>

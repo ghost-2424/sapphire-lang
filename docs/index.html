@@ -3,416 +3,788 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="description" content="Sapphire (.sph): un lenguaje de programación moderno, rápido y súper fácil de aprender. La claridad de Rust con la expresividad de Ruby. Pruébalo en vivo en el playground." />
-<meta name="theme-color" content="#070B16" />
-<title>Sapphire (.sph) — Programar nunca fue tan claro</title>
+<meta name="description" content="Sapphire (.sph): un lenguaje de programación claro para empezar y crecer. La estructura de Rust con la legibilidad de Ruby, escrito en Rust sin dependencias externas y con errores en español." />
+<meta name="theme-color" content="#090A0D" />
+<title>Sapphire — Un lenguaje claro para empezar y crecer</title>
 <link rel="icon" type="image/jpeg" href="./sapphire-logo.jpg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" />
 <style>
   :root {
-    --bg: #070B16;
-    --bg-2: #0B1020;
-    --card: rgba(17, 25, 48, 0.62);
-    --card-solid: #0F1629;
-    --border: rgba(96, 140, 255, 0.16);
-    --border-strong: rgba(96, 165, 250, 0.38);
-    --text: #E6ECF8;
-    --muted: #9AA7C2;
-    --blue: #2563EB;
-    --blue-2: #3B82F6;
-    --cyan: #38BDF8;
-    --green: #34D399;
-    --red: #FB7185;
-    --amber: #FBBF24;
-    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --radius: 18px;
+    --bg: #090A0D;
+    --surface: #111318;
+    --elev: #161922;
+    --line: #232734;
+    --line-soft: #1B1E27;
+    --ink: #F2F4F8;
+    --muted: #8F96A8;
+    --faint: #6B7284;
+    --accent: #3B82F6;
+    --accent-2: #60A5FA;
+    --red: #F07178;
+    --green: #7FB685;
+    --code-bg: #0C0E12;
+    --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --wrap: 1200px;
+    --gutter-x: 32px;
   }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; } }
   body {
     margin: 0;
-    font-family: var(--sans);
-    color: var(--text);
     background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv11", "ss01";
   }
-  body::before {
-    content: "";
-    position: fixed; inset: 0; z-index: -1; pointer-events: none;
-    background:
-      radial-gradient(900px 500px at 15% -10%, rgba(37, 99, 235, 0.28), transparent 60%),
-      radial-gradient(700px 420px at 90% 5%, rgba(56, 189, 248, 0.16), transparent 60%),
-      radial-gradient(800px 600px at 50% 110%, rgba(37, 99, 235, 0.14), transparent 60%),
-      linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 50%, var(--bg) 100%);
-  }
-  a { color: var(--cyan); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  img { max-width: 100%; display: block; }
-  .container { width: min(1140px, 100% - 40px); margin: 0 auto; }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; }
+  code, pre, kbd { font-family: var(--mono); }
+  ::selection { background: rgba(59, 130, 246, 0.35); }
+  :focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
 
-  /* Navbar */
-  .nav {
-    position: sticky; top: 0; z-index: 50;
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    background: rgba(7, 11, 22, 0.72);
-    border-bottom: 1px solid var(--border);
+  .wrap { width: min(var(--wrap), 100% - var(--gutter-x) * 2); margin-inline: auto; }
+
+  /* ---------- Header ---------- */
+  .site-header {
+    position: sticky; top: 0; z-index: 50; height: 56px;
+    background: rgba(9, 10, 13, 0.92);
+    border-bottom: 1px solid var(--line);
   }
-  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 16px; }
-  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; font-size: 1.15rem; letter-spacing: 0.2px; }
-  .brand:hover { text-decoration: none; }
-  .brand img { width: 36px; height: 36px; border-radius: 10px; box-shadow: 0 0 0 1px var(--border-strong), 0 0 22px rgba(37, 99, 235, 0.45); }
-  .brand span small { color: var(--cyan); font-family: var(--mono); font-weight: 500; font-size: 0.8rem; margin-left: 4px; }
-  .nav-links { display: flex; align-items: center; gap: 6px; }
-  .nav-links a.link { color: var(--muted); padding: 8px 12px; border-radius: 10px; font-weight: 500; }
-  .nav-links a.link:hover { color: var(--text); background: rgba(255,255,255,0.05); text-decoration: none; }
+  @supports (backdrop-filter: blur(8px)) {
+    .site-header { background: rgba(9, 10, 13, 0.82); backdrop-filter: saturate(140%) blur(10px); -webkit-backdrop-filter: saturate(140%) blur(10px); }
+  }
+  .header-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
+  .brand img { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--line); }
+  .ver {
+    font-family: var(--mono); font-size: 11.5px; font-weight: 500; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; line-height: 1.5;
+  }
+  .nav { display: flex; align-items: center; gap: 4px; }
+  .nav a {
+    font-size: 14px; color: var(--muted); padding: 6px 10px; border-radius: 6px;
+    transition: color .15s ease, background .15s ease;
+  }
+  .nav a:hover { color: var(--ink); background: var(--elev); }
+  .nav a.nav-gh { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); border: 1px solid var(--line); margin-left: 8px; padding: 5px 11px; }
+  .nav a.nav-gh:hover { border-color: #343A4A; background: var(--elev); }
+  .menu-toggle {
+    display: none; width: 36px; height: 36px; align-items: center; justify-content: center;
+    background: transparent; border: 1px solid var(--line); border-radius: 6px; cursor: pointer;
+  }
+  .menu-toggle svg { width: 18px; height: 18px; }
+  .menu-toggle .i-close { display: none; }
+  .menu-toggle[aria-expanded="true"] .i-open { display: none; }
+  .menu-toggle[aria-expanded="true"] .i-close { display: block; }
+
+  /* ---------- Buttons ---------- */
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    padding: 10px 18px; border-radius: 12px; font-weight: 600; font-size: 0.95rem;
-    border: 1px solid transparent; cursor: pointer; transition: transform .15s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease;
-    font-family: inherit; line-height: 1.2; white-space: nowrap;
+    height: 40px; padding: 0 16px; border-radius: 6px; border: 1px solid transparent;
+    font-size: 14.5px; font-weight: 500; cursor: pointer; white-space: nowrap;
+    transition: background .15s ease, border-color .15s ease, color .15s ease;
   }
-  .btn:hover { text-decoration: none; transform: translateY(-1px); }
-  .btn:active { transform: translateY(0); }
-  .btn-primary { background: linear-gradient(135deg, var(--blue), #1D4ED8 60%, #0EA5E9); color: #fff; box-shadow: 0 8px 28px rgba(37, 99, 235, 0.45); }
-  .btn-primary:hover { box-shadow: 0 10px 34px rgba(56, 189, 248, 0.45); }
-  .btn-ghost { background: rgba(255,255,255,0.04); color: var(--text); border-color: var(--border-strong); }
-  .btn-ghost:hover { background: rgba(56, 189, 248, 0.10); border-color: var(--cyan); }
-  .btn-sm { padding: 8px 14px; font-size: 0.88rem; border-radius: 10px; }
-  .menu-toggle { display: none; background: none; border: 1px solid var(--border-strong); color: var(--text); border-radius: 10px; padding: 6px 10px; font-size: 1.1rem; cursor: pointer; }
+  .btn svg { width: 16px; height: 16px; flex: none; }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { background: var(--accent-2); border-color: var(--accent-2); color: #06101F; }
+  .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--line); }
+  .btn-secondary:hover { border-color: #343A4A; background: var(--elev); }
+  .btn-sm { height: 32px; padding: 0 12px; font-size: 13.5px; border-radius: 5px; }
 
-  /* Hero */
-  .hero { padding: 84px 0 56px; text-align: center; position: relative; }
-  .hero-logo {
-    width: 150px; height: 150px; margin: 0 auto 26px; border-radius: 34px;
-    box-shadow: 0 0 0 1px rgba(96,165,250,.35), 0 20px 70px rgba(37, 99, 235, 0.55), 0 0 120px rgba(56, 189, 248, 0.25);
-    animation: float 6s ease-in-out infinite;
+  /* ---------- Hero ---------- */
+  .hero { border-bottom: 1px solid var(--line); }
+  .hero-grid {
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 32px;
+    align-items: center; padding: 88px 0 80px;
   }
-  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-  @media (prefers-reduced-motion: reduce) { .hero-logo { animation: none; } html { scroll-behavior: auto; } }
+  .hero-copy { grid-column: span 6; padding-right: 24px; }
+  .hero-visual { grid-column: span 6; min-width: 0; }
   .eyebrow {
-    display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 0.85rem;
-    color: var(--cyan); border: 1px solid var(--border-strong); background: rgba(37,99,235,.12);
-    padding: 6px 14px; border-radius: 999px; margin-bottom: 20px;
+    display: inline-flex; align-items: center; gap: 10px; margin: 0 0 22px;
+    font-family: var(--mono); font-size: 12.5px; color: var(--muted); letter-spacing: 0.01em;
   }
+  .eyebrow::before { content: ""; width: 18px; height: 1px; background: var(--accent); }
   h1 {
-    font-size: clamp(2.3rem, 6vw, 4.2rem); line-height: 1.08; margin: 0 0 18px; letter-spacing: -0.02em; font-weight: 800;
+    margin: 0 0 20px; font-size: clamp(2.25rem, 4.2vw, 3.5rem); line-height: 1.06;
+    letter-spacing: -0.035em; font-weight: 600;
   }
-  h1 .grad { background: linear-gradient(90deg, #93C5FD, var(--cyan) 50%, #A5B4FC); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .hero p.sub { max-width: 720px; margin: 0 auto 32px; color: var(--muted); font-size: clamp(1.02rem, 2vw, 1.2rem); }
-  .hero p.sub strong { color: var(--text); font-weight: 600; }
-  .cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
-  .cta .btn { padding: 13px 24px; font-size: 1rem; }
-  .badges { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 34px; }
-  .badge {
-    font-family: var(--mono); font-size: 0.82rem; color: #CFE3FF; padding: 6px 12px; border-radius: 999px;
-    background: var(--card); border: 1px solid var(--border); backdrop-filter: blur(8px);
-  }
-  .badge b { color: var(--cyan); font-weight: 600; }
+  .lead { margin: 0 0 32px; max-width: 34em; color: var(--muted); font-size: 17.5px; line-height: 1.6; }
+  .lead strong { color: var(--ink); font-weight: 500; }
+  .hero-cta { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
 
-  /* Sections */
-  section.block { padding: 72px 0; }
-  .section-head { text-align: center; max-width: 680px; margin: 0 auto 40px; }
-  .section-head h2 { font-size: clamp(1.7rem, 4vw, 2.4rem); margin: 0 0 10px; letter-spacing: -0.01em; }
-  .section-head p { color: var(--muted); margin: 0; }
-  .kicker { font-family: var(--mono); color: var(--cyan); font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
-
-  /* Playground */
-  .pg {
-    border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden;
-    background: rgba(11, 16, 32, 0.85); box-shadow: 0 30px 80px rgba(0,0,0,.45), 0 0 60px rgba(37,99,235,.15);
-  }
-  .pg-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--border); background: rgba(15, 22, 41, 0.9); flex-wrap: wrap; }
-  .dots { display: flex; gap: 7px; }
-  .dots i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
-  .dots i:nth-child(1) { background: #F87171; } .dots i:nth-child(2) { background: #FBBF24; } .dots i:nth-child(3) { background: #34D399; }
-  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-  .tab {
-    font-family: inherit; font-size: 0.88rem; font-weight: 600; color: var(--muted); background: transparent;
-    border: 1px solid transparent; padding: 7px 13px; border-radius: 10px; cursor: pointer; transition: all .15s ease;
-  }
-  .tab:hover { color: var(--text); background: rgba(255,255,255,.05); }
-  .tab[aria-selected="true"] { color: #fff; background: rgba(37, 99, 235, 0.28); border-color: var(--border-strong); box-shadow: inset 0 0 0 1px rgba(56,189,248,.15); }
-  .pg-file { font-family: var(--mono); font-size: 0.82rem; color: var(--muted); }
-  .pg-body { display: grid; grid-template-columns: 1.15fr 1fr; min-height: 420px; }
-  .pane { display: flex; flex-direction: column; min-width: 0; }
-  .pane + .pane { border-left: 1px solid var(--border); }
-  .pane-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; font-size: 0.8rem; color: var(--muted); font-family: var(--mono); border-bottom: 1px solid var(--border); background: rgba(7,11,22,.5); }
-  .editor-wrap { display: flex; flex: 1; position: relative; background: #080C18; }
-  .gutter {
-    margin: 0; padding: 16px 10px 16px 14px; text-align: right; color: #3F4C6B; font-family: var(--mono); font-size: 14px; line-height: 1.6;
-    user-select: none; overflow: hidden; border-right: 1px solid rgba(96,140,255,.08); min-width: 46px; white-space: pre;
-  }
-  #editor {
-    flex: 1; width: 100%; min-height: 380px; resize: vertical; border: 0; outline: none; background: transparent; color: #DCE6FA;
-    font-family: var(--mono); font-size: 14px; line-height: 1.6; padding: 16px 16px; tab-size: 4; white-space: pre; overflow: auto;
-    caret-color: var(--cyan);
-  }
-  #editor:focus { box-shadow: inset 0 0 0 1px rgba(56,189,248,.25); }
-  .console {
-    flex: 1; margin: 0; padding: 16px; font-family: var(--mono); font-size: 14px; line-height: 1.6; white-space: pre-wrap; word-break: break-word;
-    overflow: auto; background: #060912; color: #CFE8D8; min-height: 380px;
-  }
-  .console .err { color: var(--red); }
-  .console .hint { color: var(--amber); }
-  .console .meta { color: #5E6C8C; }
-  .console .ok { color: var(--green); }
-  .pg-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-top: 1px solid var(--border); background: rgba(15, 22, 41, 0.9); flex-wrap: wrap; }
-  .pg-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-  .status { font-family: var(--mono); font-size: 0.82rem; color: var(--muted); }
-  .status.ok { color: var(--green); } .status.err { color: var(--red); }
-  .shortcut { color: #5E6C8C; font-family: var(--mono); font-size: 0.78rem; }
-  .pg-note { text-align: center; color: var(--muted); font-size: 0.9rem; margin-top: 16px; }
-
-  /* Features */
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-  .card {
-    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 26px 24px;
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
-  }
-  .card:hover { transform: translateY(-4px); border-color: var(--border-strong); box-shadow: 0 18px 40px rgba(0,0,0,.35), 0 0 30px rgba(37,99,235,.18); }
-  .icon {
-    width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; font-size: 1.35rem; margin-bottom: 16px;
-    background: linear-gradient(135deg, rgba(37,99,235,.35), rgba(56,189,248,.18)); border: 1px solid var(--border-strong);
-  }
-  .card h3 { margin: 0 0 8px; font-size: 1.12rem; }
-  .card p { margin: 0; color: var(--muted); font-size: 0.96rem; }
-  .card code { font-family: var(--mono); color: var(--cyan); font-size: 0.88em; background: rgba(56,189,248,.08); padding: 1px 6px; border-radius: 6px; }
-
-  /* Install */
-  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-  .step { position: relative; }
-  .step-num {
-    display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; font-weight: 700; font-family: var(--mono);
-    background: linear-gradient(135deg, var(--blue), var(--cyan)); color: #fff; margin-bottom: 12px; box-shadow: 0 6px 18px rgba(37,99,235,.45);
-  }
   .cmd {
-    display: flex; align-items: center; gap: 8px; margin-top: 14px; background: #060912; border: 1px solid var(--border);
-    border-radius: 12px; padding: 10px 10px 10px 14px;
+    display: flex; align-items: center; min-width: 0;
+    background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px;
+    font-family: var(--mono); font-size: 13px; height: 42px;
   }
-  .cmd code { flex: 1; font-family: var(--mono); font-size: 0.84rem; color: #CFE3FF; overflow-x: auto; white-space: nowrap; }
-  .cmd code::before { content: "$ "; color: var(--cyan); }
-  .copy-btn { flex: none; background: rgba(255,255,255,.05); color: var(--muted); border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px; font-size: 0.78rem; cursor: pointer; font-family: inherit; }
-  .copy-btn:hover { color: var(--text); border-color: var(--cyan); }
-  .install-note { text-align: center; color: var(--muted); margin-top: 26px; font-size: 0.95rem; }
-  .install-note code { font-family: var(--mono); color: var(--cyan); }
+  .hero-cmd { max-width: 100%; }
+  .cmd .prompt { color: var(--faint); padding-left: 14px; user-select: none; }
+  .cmd code {
+    flex: 1; min-width: 0; padding: 0 12px 0 8px; color: #D6DAE3; white-space: nowrap;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .cmd code::-webkit-scrollbar { display: none; }
+  .cmd .copy {
+    flex: none; align-self: stretch; display: inline-flex; align-items: center; gap: 6px;
+    padding: 0 12px; background: transparent; border: 0; border-left: 1px solid var(--line);
+    color: var(--muted); font-family: var(--sans); font-size: 12.5px; cursor: pointer;
+    transition: color .15s ease, background .15s ease;
+  }
+  .cmd .copy:hover { color: var(--ink); background: var(--elev); }
+  .cmd .copy svg { width: 14px; height: 14px; }
 
-  /* Footer */
-  footer { border-top: 1px solid var(--border); padding: 40px 0; margin-top: 30px; background: rgba(7,11,22,.6); }
+  /* Window (editor / terminal) */
+  .window { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; min-width: 0; }
+  .window-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    height: 40px; padding: 0 14px; background: var(--surface); border-bottom: 1px solid var(--line);
+    font-family: var(--mono); font-size: 12.5px; color: var(--muted);
+  }
+  .window-bar .file { display: inline-flex; align-items: center; gap: 8px; color: #C9CEDA; }
+  .window-bar .file::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: var(--accent); }
+  .code-lines {
+    white-space: normal;
+    margin: 0; padding: 14px 0; font-size: 13.5px; line-height: 1.7; overflow-x: auto;
+    counter-reset: ln; color: #D6DAE3; tab-size: 4;
+  }
+  .code-lines .ln { display: block; padding: 0 18px 0 0; white-space: pre; min-height: 1.7em; }
+  .code-lines .ln::before {
+    counter-increment: ln; content: counter(ln);
+    display: inline-block; width: 44px; padding-right: 16px; text-align: right;
+    color: #454B5C; user-select: none;
+  }
+  .tok-c { color: #6B7284; font-style: italic; }
+  .tok-k { color: #7AA7F7; }
+  .tok-s { color: #C8B98A; }
+  .tok-i { color: #8FB8FF; }
+  .tok-n { color: #D7A57A; }
+  .tok-f { color: #E6E9F0; }
+  .tok-b { color: #9CC3FF; }
+  .tok-t { color: #A9B4CC; }
+  .output-block { border-top: 1px solid var(--line); background: #0A0B0F; }
+  .output-block .output-label {
+    padding: 10px 18px 0; font-family: var(--mono); font-size: 11.5px; color: var(--faint);
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .output-block pre { margin: 0; padding: 6px 18px 14px; font-size: 13.5px; line-height: 1.7; color: var(--ink); overflow-x: auto; }
+  .output-block pre .p { color: var(--accent-2); user-select: none; }
+  .window-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 8px 10px 8px 18px; border-top: 1px solid var(--line); background: var(--surface);
+    font-size: 12.5px; color: var(--faint); font-family: var(--mono);
+  }
+  .link-btn {
+    display: inline-flex; align-items: center; gap: 6px; background: transparent; border: 0; cursor: pointer;
+    color: var(--accent-2); font-family: var(--sans); font-size: 13.5px; font-weight: 500; padding: 6px 8px; border-radius: 5px;
+  }
+  .link-btn:hover { background: var(--elev); color: #93C0FC; }
+  .link-btn svg { width: 15px; height: 15px; }
+
+  /* ---------- Spec strip ---------- */
+  .specs { border-bottom: 1px solid var(--line); }
+  .spec-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .spec { padding: 26px 28px; border-left: 1px solid var(--line); min-width: 0; }
+  .spec:first-child { border-left: 0; padding-left: 0; }
+  .spec dt { font-family: var(--mono); font-size: 22px; font-weight: 500; letter-spacing: -0.02em; color: var(--ink); margin: 0 0 4px; }
+  .spec dd { margin: 0; color: var(--muted); font-size: 14px; }
+
+  /* ---------- Sections ---------- */
+  .section { padding: 96px 0; border-bottom: 1px solid var(--line); }
+  .section-head {
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px 32px;
+    margin-bottom: 40px; align-items: end;
+  }
+  .section-head .label {
+    grid-column: span 12; font-family: var(--mono); font-size: 12.5px; color: var(--accent-2); margin: 0;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-head .label::before { content: ""; width: 18px; height: 1px; background: var(--accent); }
+  .section-head h2 {
+    grid-column: span 7; margin: 0; font-size: clamp(1.75rem, 3vw, 2.35rem); line-height: 1.15;
+    letter-spacing: -0.03em; font-weight: 600;
+  }
+  .section-head .desc { grid-column: span 5; margin: 0; color: var(--muted); font-size: 15.5px; }
+  .section-head .desc kbd {
+    font-size: 12px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 1px 5px; color: #C9CEDA;
+  }
+
+  /* ---------- Playground ---------- */
+  .ide { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--code-bg); }
+  .ide-tabs {
+    display: flex; align-items: stretch; background: var(--surface); border-bottom: 1px solid var(--line);
+    overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+  }
+  .ide-tabs .tab {
+    flex: none; position: relative; height: 42px; padding: 0 16px; background: transparent; border: 0;
+    border-right: 1px solid var(--line); color: var(--muted); font-family: var(--mono); font-size: 13px;
+    cursor: pointer; white-space: nowrap; transition: color .15s ease, background .15s ease;
+  }
+  .ide-tabs .tab:hover { color: var(--ink); background: #14171E; }
+  .ide-tabs .tab[aria-selected="true"] { color: var(--ink); background: var(--code-bg); }
+  .ide-tabs .tab[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--accent); }
+  .ide-tabs .tab[aria-selected="true"]::before { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--code-bg); }
+  .ide-tabs .tabs-spacer { flex: 1; min-width: 12px; }
+  .ide-tabs .pg-file { display: none; }
+
+  .ide-main { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .pane { display: flex; flex-direction: column; min-width: 0; }
+  .pane + .pane { border-left: 1px solid var(--line); }
+  .pane-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line-soft);
+    font-family: var(--mono); font-size: 12px; color: var(--faint);
+  }
+  .pane-head .name { color: var(--muted); }
+
+  .editor-wrap { position: relative; display: flex; height: 440px; background: var(--code-bg); }
+  .editor-wrap:focus-within { box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.55); }
+  .gutter {
+    flex: none; margin: 0; padding: 14px 12px 14px 14px; min-width: 52px; text-align: right;
+    font-family: var(--mono); font-size: 14px; line-height: 1.65; color: #454B5C;
+    border-right: 1px solid var(--line-soft); overflow: hidden; user-select: none; white-space: pre;
+  }
+  .code-stack { position: relative; flex: 1; min-width: 0; }
+  .hl, #editor {
+    position: absolute; inset: 0; margin: 0; padding: 14px 16px;
+    font-family: var(--mono); font-size: 14px; line-height: 1.65; tab-size: 4;
+    white-space: pre; overflow: auto; border: 0; letter-spacing: 0;
+  }
+  .hl { color: #D6DAE3; pointer-events: none; scrollbar-width: none; }
+  .hl::-webkit-scrollbar { display: none; }
+  #editor {
+    width: 100%; height: 100%; resize: none; background: transparent; color: transparent;
+    caret-color: var(--ink); outline: none; -webkit-text-fill-color: transparent;
+  }
+  #editor::selection { background: rgba(59, 130, 246, 0.32); -webkit-text-fill-color: transparent; }
+  #editor:focus-visible { outline: none; }
+
+  .console {
+    margin: 0; height: 440px; padding: 14px 16px; overflow: auto; background: #0A0B0F;
+    font-family: var(--mono); font-size: 13.5px; line-height: 1.65; color: var(--ink); white-space: pre-wrap; word-break: break-word;
+  }
+  .console .meta { color: var(--faint); }
+  .console .ok { color: var(--green); }
+  .console .diag { display: block; margin-top: 6px; padding: 8px 12px; border-left: 2px solid var(--red); background: rgba(240, 113, 120, 0.05); }
+  .console .diag .err-head { color: var(--red); }
+  .console .diag .err-loc { color: var(--muted); }
+  .console .diag .err-src { color: #D6DAE3; }
+  .console .diag .err-caret { color: var(--red); }
+  .console .diag .hint { color: #E3C27A; }
+
+  .ide-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 10px 12px; background: var(--surface); border-top: 1px solid var(--line);
+  }
+  .ide-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ide-actions .btn-run { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .ide-actions .btn-run:hover { background: var(--accent-2); border-color: var(--accent-2); color: #06101F; }
+  .ide-actions .btn-quiet { background: transparent; border-color: var(--line); color: #C9CEDA; }
+  .ide-actions .btn-quiet:hover { background: var(--elev); border-color: #343A4A; color: var(--ink); }
+  .kbd-hint { font-family: var(--mono); font-size: 11.5px; opacity: .75; margin-left: 2px; }
+  .ide-meta { display: flex; align-items: center; gap: 14px; font-family: var(--mono); font-size: 12.5px; color: var(--faint); }
+  .status { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); }
+  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--faint); }
+  .status.ok { color: #B9D4BC; }
+  .status.ok::before { background: var(--green); }
+  .status.err { color: #F1A3A7; }
+  .status.err::before { background: var(--red); }
+  .pg-note { margin: 16px 0 0; color: var(--faint); font-size: 13.5px; max-width: 70ch; }
+  .pg-note code { font-size: 12.5px; color: var(--muted); }
+
+  /* ---------- Code tour ---------- */
+  .tour { border-top: 1px solid var(--line); }
+  .tour-row {
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 28px 32px;
+    padding: 56px 0; border-bottom: 1px solid var(--line); align-items: center;
+  }
+  .tour-copy { grid-column: span 5; padding-right: 16px; }
+  .tour-code { grid-column: span 7; min-width: 0; }
+  .tour-num { font-family: var(--mono); font-size: 12.5px; color: var(--faint); margin: 0 0 12px; }
+  .tour-copy h3 { margin: 0 0 12px; font-size: 22px; line-height: 1.25; letter-spacing: -0.02em; font-weight: 600; }
+  .tour-copy p { margin: 0 0 14px; color: var(--muted); font-size: 15.5px; }
+  .tour-copy ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .tour-copy li { position: relative; padding-left: 18px; color: var(--muted); font-size: 14.5px; }
+  .tour-copy li::before { content: ""; position: absolute; left: 0; top: 0.72em; width: 8px; height: 1px; background: var(--accent); }
+  .tour-copy li code, .tour-copy p code, .step p code, .install-note code {
+    font-size: 0.88em; color: #D6DAE3; background: var(--elev); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px;
+  }
+  .tour-code .code-lines { font-size: 13.5px; }
+
+  .diag-window pre { margin: 0; padding: 16px 18px; font-size: 13.5px; line-height: 1.7; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .diag-window .d-cmd { color: var(--ink); }
+  .diag-window .d-cmd .p { color: var(--accent-2); }
+  .diag-window .d-out { color: #C9CEDA; }
+  .diag-window .d-err { color: var(--red); }
+  .diag-window .d-loc { color: var(--muted); }
+  .diag-window .d-caret { color: var(--red); }
+  .diag-window .d-hint { color: #E3C27A; }
+  .diag-window .d-fix { color: var(--green); }
+
+  /* ---------- Install ---------- */
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); border-top: 1px solid var(--line); }
+  .step {
+    padding: 28px 0; border-bottom: 1px solid var(--line); min-width: 0; position: relative;
+    display: grid; grid-template-columns: 150px minmax(0, 1fr) minmax(0, 520px); column-gap: 32px; align-items: start;
+  }
+  .step:last-child { border-bottom: 0; }
+  .step-num { grid-column: 1; }
+  .step h3, .step p { grid-column: 2; }
+  .step .cmd { grid-column: 3; grid-row: 1 / span 3; align-self: center; }
+  .step-num { font-family: var(--mono); font-size: 12.5px; color: var(--accent-2); display: block; margin-bottom: 14px; }
+  .step h3 { margin: 0 0 8px; font-size: 18px; font-weight: 600; letter-spacing: -0.015em; }
+  .step p { margin: 0 0 18px; color: var(--muted); font-size: 14.5px; }
+  .step .cmd { height: 40px; }
+  .step .cmd code { padding-left: 14px; }
+  .install-note { margin: 32px 0 0; color: var(--muted); font-size: 14.5px; }
+  .install-note a { color: var(--accent-2); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(96,165,250,.4); }
+  .install-note a:hover { text-decoration-color: var(--accent-2); }
+
+  /* ---------- Footer ---------- */
+  .site-footer { padding: 36px 0; }
   .foot { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
   .foot-brand { display: flex; align-items: center; gap: 12px; }
-  .foot-brand img { width: 40px; height: 40px; border-radius: 11px; }
-  .foot small { display: block; color: var(--muted); }
-  .foot-links { display: flex; gap: 18px; flex-wrap: wrap; }
-  .foot-links a { color: var(--muted); }
-  .foot-links a:hover { color: var(--cyan); }
+  .foot-brand img { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--line); }
+  .foot-brand .name { font-weight: 600; font-size: 14.5px; }
+  .foot-brand .name span { font-family: var(--mono); font-weight: 500; font-size: 12px; color: var(--muted); margin-left: 4px; }
+  .foot-brand small { display: block; color: var(--faint); font-size: 12.5px; }
+  .foot-links { display: flex; gap: 22px; flex-wrap: wrap; }
+  .foot-links a { color: var(--muted); font-size: 14px; }
+  .foot-links a:hover { color: var(--ink); }
 
   .toast {
-    position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
-    background: #0F1A33; border: 1px solid var(--border-strong); color: var(--text); padding: 10px 18px; border-radius: 12px;
-    box-shadow: 0 12px 30px rgba(0,0,0,.5); transition: all .25s ease; z-index: 100; font-size: 0.92rem;
+    position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 8px);
+    background: var(--elev); color: var(--ink); border: 1px solid var(--line); border-radius: 6px;
+    padding: 8px 14px; font-size: 13.5px; opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease; z-index: 80;
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-  @media (max-width: 900px) {
-    .grid, .steps { grid-template-columns: repeat(2, 1fr); }
-    .pg-body { grid-template-columns: 1fr; }
-    .pane + .pane { border-left: 0; border-top: 1px solid var(--border); }
-    #editor, .console { min-height: 300px; }
+  /* ---------- Tablet ---------- */
+  @media (max-width: 1023px) {
+    :root { --gutter-x: 28px; }
+    .hero-grid { grid-template-columns: minmax(0, 1fr); padding: 64px 0 64px; gap: 44px; }
+    .hero-copy, .hero-visual { grid-column: auto; padding-right: 0; }
+    .hero-copy { max-width: 640px; }
+    .lead { font-size: 17px; }
+    .section { padding: 76px 0; }
+    .section-head h2 { grid-column: span 12; }
+    .section-head .desc { grid-column: span 12; max-width: 60ch; }
+    .ide-main { grid-template-columns: minmax(0, 1fr); }
+    .pane + .pane { border-left: 0; border-top: 1px solid var(--line); }
+    .editor-wrap { height: 380px; }
+    .console { height: 260px; }
+    .tour-row { grid-template-columns: minmax(0, 1fr); padding: 44px 0; gap: 24px; }
+    .tour-copy, .tour-code { grid-column: auto; padding-right: 0; }
+    .tour-copy { max-width: 60ch; }
+    .steps { grid-template-columns: minmax(0, 1fr); }
+    .step { padding: 28px 0; grid-template-columns: 150px minmax(0, 1fr); column-gap: 24px; }
+    .step .cmd { grid-column: 2; grid-row: auto; max-width: 560px; }
+    .step:last-child { border-bottom: 0; }
+    .step-num { grid-row: span 3; margin: 4px 0 0; }
+    .step .cmd { max-width: 520px; }
+    .spec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .spec { padding: 22px 24px; }
+    .spec:nth-child(odd) { border-left: 0; padding-left: 0; }
+    .spec:nth-child(n+3) { border-top: 1px solid var(--line); }
   }
-  @media (max-width: 680px) {
-    .container { width: min(1140px, 100% - 28px); }
-    .grid, .steps { grid-template-columns: 1fr; }
+
+  /* ---------- Phone ---------- */
+  @media (max-width: 640px) {
+    :root { --gutter-x: 18px; }
     .menu-toggle { display: inline-flex; }
-    .nav-links { display: none; position: absolute; top: 68px; left: 0; right: 0; flex-direction: column; align-items: stretch; padding: 12px 16px 16px; background: rgba(7,11,22,.97); border-bottom: 1px solid var(--border); }
-    .nav-links.open { display: flex; }
-    .nav-links a.link { padding: 12px; }
-    .hero { padding: 56px 0 40px; }
-    .hero-logo { width: 118px; height: 118px; border-radius: 28px; }
-    section.block { padding: 52px 0; }
-    .pg-top { justify-content: center; }
-    .pg-file { display: none; }
-    .cta .btn { width: 100%; }
+    .nav {
+      position: absolute; left: 0; right: 0; top: 100%;
+      flex-direction: column; align-items: stretch; gap: 2px;
+      padding: 8px var(--gutter-x) 14px; background: var(--bg); border-bottom: 1px solid var(--line);
+      transform: translateY(-6px); opacity: 0; visibility: hidden; pointer-events: none;
+      transition: opacity .18s ease, transform .18s ease, visibility .18s;
+    }
+    .nav.open { transform: none; opacity: 1; visibility: visible; pointer-events: auto; }
+    .nav a { padding: 12px 4px; font-size: 16px; border-radius: 0; border-bottom: 1px solid var(--line-soft); }
+    .nav a:hover { background: transparent; }
+    .nav a.nav-gh { margin: 10px 0 0; padding: 10px 12px; justify-content: center; border: 1px solid var(--line); border-radius: 6px; font-size: 15px; }
+
+    .hero-grid { padding: 44px 0 44px; gap: 32px; }
+    .eyebrow { margin-bottom: 16px; font-size: 12px; }
+    h1 { font-size: 2.15rem; }
+    .lead { font-size: 16px; margin-bottom: 26px; }
+    .hero-cta .btn { flex: 1 1 auto; }
+    .hero-cmd { max-width: none; }
+    .cmd { font-size: 12.5px; }
+    .cmd .copy span { display: none; }
+    .code-lines { font-size: 12.5px; }
+    .code-lines .ln::before { width: 36px; padding-right: 12px; }
+    .window-foot { padding-left: 14px; }
+    .window-foot .meta-hide { display: none; }
+
+    .spec dt { font-size: 19px; }
+    .spec dd { font-size: 13px; }
+    .spec { padding: 18px 16px; }
+    .spec:nth-child(odd) { padding-left: 0; }
+
+    .section { padding: 60px 0; }
+    .section-head { margin-bottom: 28px; }
+    .ide-tabs .tab { height: 44px; padding: 0 14px; }
+    .editor-wrap { height: 340px; }
+    .gutter { font-size: 16px; min-width: 44px; padding: 12px 8px 12px 10px; }
+    .hl, #editor { font-size: 16px; padding: 12px; }
+    .console { height: 230px; font-size: 14px; padding: 12px; }
+    .ide-bar { padding: 10px; }
+    .ide-actions { width: 100%; }
+    .ide-actions .btn { flex: 1 1 0; }
+    .ide-meta { width: 100%; justify-content: space-between; }
+    .kbd-hint { display: none; }
+
+    .tour-row { padding: 36px 0; }
+    .tour-copy h3 { font-size: 20px; }
+    .tour-code .code-lines, .diag-window pre { font-size: 12.5px; }
+    .step { grid-template-columns: minmax(0, 1fr); padding: 24px 0; }
+    .step h3, .step p, .step .cmd { grid-column: 1; }
+    .step-num { margin-bottom: 8px; }
+    .foot { flex-direction: column; align-items: flex-start; }
   }
 </style>
 </head>
 <body>
-  <header class="nav">
-    <div class="container nav-inner">
+  <header class="site-header">
+    <div class="wrap header-inner">
       <a class="brand" href="#inicio" aria-label="Sapphire, inicio">
-        <img src="./sapphire-logo.jpg" alt="Logo de Sapphire" width="36" height="36" />
-        <span>Sapphire <small>.sph</small></span>
+        <img src="./sapphire-logo.jpg" alt="" width="26" height="26" />
+        <span>Sapphire</span>
+        <span class="ver">0.1.0</span>
       </a>
-      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="navLinks">☰</button>
-      <nav class="nav-links" id="navLinks" aria-label="Navegación principal">
-        <a class="link" href="#ventajas">Ventajas</a>
-        <a class="link" href="#playground">Playground</a>
-        <a class="link" href="#instalar">Instalar</a>
-        <a class="btn btn-ghost btn-sm" href="https://github.com/ghost-2424/sapphire-lang" target="_blank" rel="noopener">GitHub ↗</a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="navLinks">
+        <svg class="i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <nav class="nav" id="navLinks" aria-label="Navegación principal">
+        <a href="#playground">Playground</a>
+        <a href="#sintaxis">Sintaxis</a>
+        <a href="#instalar">Instalar</a>
+        <a class="nav-gh" href="https://github.com/ghost-2424/sapphire-lang" target="_blank" rel="noopener">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.26 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+          GitHub
+        </a>
       </nav>
     </div>
   </header>
 
   <main>
     <section class="hero" id="inicio">
-      <div class="container">
-        <img class="hero-logo" src="./sapphire-logo.jpg" alt="Emblema oficial de Sapphire" width="150" height="150" />
-        <div class="eyebrow">💎 Sapphire v0.1.0 · archivos .sph</div>
-        <h1>Programar nunca fue <span class="grad">tan claro.</span></h1>
-        <p class="sub">
-          <strong>Sapphire</strong> combina la claridad de <strong>Rust</strong> con la expresividad de <strong>Ruby</strong>,
-          en un binario rápido escrito en Rust y con <strong>cero dependencias</strong>.
-          Y cuando algo sale mal, te lo explica con <strong>mensajes de error en español</strong> que te enseñan a arreglarlo.
-        </p>
-        <div class="cta">
-          <a class="btn btn-primary" href="#playground">Probar en el Playground ▶</a>
-          <a class="btn btn-ghost" href="https://github.com/ghost-2424/sapphire-lang" target="_blank" rel="noopener">Ver en GitHub</a>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Lenguaje de programación · Escrito en Rust</p>
+          <h1>Un lenguaje claro para empezar y crecer.</h1>
+          <p class="lead">Sapphire combina la estructura de <strong>Rust</strong> con la legibilidad de <strong>Ruby</strong>. No tiene dependencias externas y, cuando algo falla, te explica el error en español.</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#playground">Abrir Playground</a>
+            <a class="btn btn-secondary" href="https://github.com/ghost-2424/sapphire-lang" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <div class="cmd hero-cmd">
+            <span class="prompt" aria-hidden="true">$</span>
+            <code>git clone https://github.com/ghost-2424/sapphire-lang.git</code>
+            <button class="copy copy-btn" type="button" data-copy="git clone https://github.com/ghost-2424/sapphire-lang.git" aria-label="Copiar comando de clonación">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+              <span>Copiar</span>
+            </button>
+          </div>
         </div>
-        <div class="badges" aria-label="Datos rápidos">
-          <span class="badge"><b>v0.1.0</b></span>
-          <span class="badge">Licencia <b>MIT</b></span>
-          <span class="badge">Hecho en <b>Rust</b></span>
-          <span class="badge"><b>0</b> dependencias</span>
+
+        <div class="hero-visual">
+          <div class="window">
+            <div class="window-bar">
+              <span class="file">hello.sph</span>
+              <span>sapphire run</span>
+            </div>
+            <pre class="code-lines" id="heroCode"><code><span class="ln"><span class="tok-c">// hello.sph — tu primer programa</span></span>
+<span class="ln"><span class="tok-k">let</span> nombre = <span class="tok-s">"Alex"</span></span>
+<span class="ln"><span class="tok-k">let</span> numeros = [1, 2, 3, 4, 5]</span>
+<span class="ln"></span>
+<span class="ln"><span class="tok-k">fn</span> <span class="tok-f">doble</span>(x) {</span>
+<span class="ln">    x * 2</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="tok-k">let</span> grandes = numeros.<span class="tok-b">map</span>(doble).<span class="tok-b">filter</span>(|n| n &gt; 4)</span>
+<span class="ln"></span>
+<span class="ln"><span class="tok-b">say</span>(<span class="tok-s">"¡Hola, <span class="tok-i">#{nombre}</span>!"</span>)</span>
+<span class="ln"><span class="tok-b">say</span>(<span class="tok-s">"Dobles mayores que 4: <span class="tok-i">#{grandes}</span>"</span>)</span>
+<span class="ln"><span class="tok-b">say</span>(<span class="tok-s">"Suma: <span class="tok-i">#{grandes.sum()}</span>"</span>)</span></code></pre>
+            <div class="output-block">
+              <div class="output-label">Salida</div>
+              <pre><span class="p">$</span> sapphire run hello.sph
+¡Hola, Alex!
+Dobles mayores que 4: [6, 8, 10]
+Suma: 24</pre>
+            </div>
+            <div class="window-foot">
+              <span class="meta-hide">examples/hello.sph</span>
+              <button class="link-btn" type="button" id="tryHero">Probar este código <span aria-hidden="true">→</span></button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="block" id="playground">
-      <div class="container">
+    <section class="specs" aria-label="Datos del lenguaje">
+      <dl class="wrap spec-grid">
+        <div class="spec"><dt>0</dt><dd>Dependencias externas</dd></div>
+        <div class="spec"><dt>Rust</dt><dd>Binario nativo rápido</dd></div>
+        <div class="spec"><dt>ES</dt><dd>Errores con línea y pista</dd></div>
+        <div class="spec"><dt>MIT</dt><dd>Código abierto</dd></div>
+      </dl>
+    </section>
+
+    <section class="section" id="playground">
+      <div class="wrap">
         <div class="section-head">
-          <div class="kicker">Playground en vivo</div>
-          <h2>Prueba Sapphire sin instalar nada</h2>
-          <p>Elige un ejemplo o escribe tu propio código y presiona <strong>Ejecutar ▶</strong>. Todo corre dentro de tu navegador.</p>
+          <p class="label">Playground</p>
+          <h2>Prueba Sapphire en tu navegador</h2>
+          <p class="desc">Elige un archivo de ejemplo o escribe tu propio código y presiona Ejecutar. No necesitas instalar nada.</p>
         </div>
 
-        <div class="pg">
-          <div class="pg-top">
-            <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
-            <div class="tabs" role="tablist" aria-label="Ejemplos de Sapphire">
-              <button class="tab" role="tab" data-example="principiante" aria-selected="true">Principiante</button>
-              <button class="tab" role="tab" data-example="pipelines" aria-selected="false">Pipelines</button>
-              <button class="tab" role="tab" data-example="bucles" aria-selected="false">Bucles .times</button>
-              <button class="tab" role="tab" data-example="funciones" aria-selected="false">Funciones</button>
-            </div>
-            <div class="pg-file" id="pgFile">principiante.sph</div>
+        <div class="ide">
+          <div class="ide-tabs" role="tablist" aria-label="Ejemplos de Sapphire">
+            <button class="tab" type="button" role="tab" data-example="principiante" aria-selected="true">principiante.sph</button>
+            <button class="tab" type="button" role="tab" data-example="pipelines" aria-selected="false">pipelines.sph</button>
+            <button class="tab" type="button" role="tab" data-example="bucles" aria-selected="false">bucles.sph</button>
+            <button class="tab" type="button" role="tab" data-example="funciones" aria-selected="false">funciones.sph</button>
+            <span class="tabs-spacer" aria-hidden="true"></span>
+            <span class="pg-file" id="pgFile">principiante.sph</span>
           </div>
-          <div class="pg-body">
+          <div class="ide-main">
             <div class="pane">
-              <div class="pane-head"><span>📝 editor · .sph</span><span id="lineCount"></span></div>
+              <div class="pane-head"><span class="name" id="paneFile">principiante.sph</span><span id="lineCount"></span></div>
               <div class="editor-wrap">
                 <pre class="gutter" id="gutter" aria-hidden="true">1</pre>
-                <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Editor de código Sapphire"></textarea>
+                <div class="code-stack">
+                  <pre class="hl" id="highlight" aria-hidden="true"></pre>
+                  <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Editor de código Sapphire"></textarea>
+                </div>
               </div>
             </div>
             <div class="pane">
-              <div class="pane-head"><span>🖥️ consola</span><span>salida</span></div>
+              <div class="pane-head"><span class="name">salida</span><span>stdout</span></div>
               <pre class="console" id="console" aria-live="polite"></pre>
             </div>
           </div>
-          <div class="pg-bottom">
-            <div class="pg-actions">
-              <button class="btn btn-primary btn-sm" id="runBtn">Ejecutar ▶</button>
-              <button class="btn btn-ghost btn-sm" id="clearBtn">Limpiar</button>
-              <button class="btn btn-ghost btn-sm" id="copyBtn">Copiar</button>
+          <div class="ide-bar">
+            <div class="ide-actions">
+              <button class="btn btn-sm btn-run" type="button" id="runBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>
+                Ejecutar <span class="kbd-hint" id="kbdHint">Ctrl↵</span>
+              </button>
+              <button class="btn btn-sm btn-quiet" type="button" id="clearBtn">Limpiar</button>
+              <button class="btn btn-sm btn-quiet" type="button" id="copyBtn">Copiar</button>
             </div>
-            <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap;">
-              <span class="shortcut">Ctrl/Cmd + Enter para ejecutar</span>
+            <div class="ide-meta">
+              <span>Sapphire 0.1.0</span>
               <span class="status" id="status">Listo</span>
             </div>
           </div>
         </div>
-        <p class="pg-note">El playground es una versión ligera de Sapphire para aprender lo básico: variables, textos, listas, condiciones, bucles, funciones y pipelines. Para usar todo el lenguaje (structs, enums, <code>match</code>…) instálalo en tu computadora.</p>
+        <p class="pg-note">El playground es una versión ligera de Sapphire para aprender lo básico: variables, textos, listas, condiciones, bucles, funciones y pipelines. Para usar todo el lenguaje (<code>struct</code>, <code>enum</code>, <code>match</code>…) instálalo en tu computadora.</p>
       </div>
     </section>
 
-    <section class="block" id="ventajas">
-      <div class="container">
+    <section class="section" id="sintaxis">
+      <div class="wrap">
         <div class="section-head">
-          <div class="kicker">¿Por qué Sapphire?</div>
-          <h2>Ventajas de Sapphire</h2>
-          <p>Diseñado para que programar se sienta natural desde el día uno, sin sacrificar estructura ni herramientas modernas.</p>
+          <p class="label">Sintaxis</p>
+          <h2>¿Por qué Sapphire?</h2>
+          <p class="desc">Cuatro cosas que vas a notar desde el primer archivo: poco ruido, datos que se leen de corrido, errores que explican y estructura cuando el proyecto crece.</p>
         </div>
-        <div class="grid">
-          <article class="card">
-            <div class="icon" aria-hidden="true">🌱</div>
-            <h3>Fácil desde el día 1</h3>
-            <p>Sin puntos y comas obligatorios, sin código repetitivo y sin sintaxis intimidante. Comandos directos como <code>say("Hola")</code> y tipos opcionales: empieza libre y agrega tipos cuando los necesites.</p>
+
+        <div class="tour">
+          <article class="tour-row">
+            <div class="tour-copy">
+              <p class="tour-num">01</p>
+              <h3>Sintaxis sin ruido</h3>
+              <p>Escribes lo necesario y nada más. Los puntos y comas son opcionales, y los tipos también: los agregas cuando te ayudan.</p>
+              <ul>
+                <li><code>let</code> guarda un valor; <code>let mut</code> permite cambiarlo.</li>
+                <li><code>say(...)</code> muestra un mensaje en pantalla.</li>
+                <li><code>"#{...}"</code> inserta valores dentro de un texto.</li>
+              </ul>
+            </div>
+            <div class="tour-code">
+              <div class="window">
+                <div class="window-bar"><span class="file">bienvenida.sph</span><span>sintaxis</span></div>
+                <pre class="code-lines"><code><span class="ln"><span class="tok-c">// Los ; son opcionales y los tipos también</span></span>
+<span class="ln"><span class="tok-k">let</span> ciudad = <span class="tok-s">"San Juan"</span></span>
+<span class="ln"><span class="tok-k">let mut</span> visitas: <span class="tok-t">Int</span> = <span class="tok-n">0</span>;</span>
+<span class="ln"></span>
+<span class="ln">visitas += <span class="tok-n">1</span></span>
+<span class="ln"><span class="tok-b">say</span>(<span class="tok-s">"Bienvenido a <span class="tok-i">#{ciudad}</span>"</span>)</span>
+<span class="ln"><span class="tok-b">say</span>(<span class="tok-s">"Visita número <span class="tok-i">#{visitas}</span>"</span>)</span></code></pre>
+                <div class="output-block"><pre><span class="tok-c"># salida</span>
+Bienvenido a San Juan
+Visita número 1</pre></div>
+              </div>
+            </div>
           </article>
-          <article class="card">
-            <div class="icon" aria-hidden="true">💬</div>
-            <h3>Errores claros en español</h3>
-            <p>En vez de mensajes crípticos en inglés, Sapphire señala la línea y la columna exactas y te da una pista práctica en español de cómo arreglarlo.</p>
+
+          <article class="tour-row">
+            <div class="tour-copy">
+              <p class="tour-num">02</p>
+              <h3>Pipelines y colecciones</h3>
+              <p>Las listas tienen métodos que se encadenan, igual que en Ruby. Y el operador <code>|&gt;</code> pasa el resultado de la izquierda a la función de la derecha.</p>
+              <ul>
+                <li><code>.filter</code> se queda con lo que cumple una condición.</li>
+                <li><code>.map</code> transforma cada elemento.</li>
+                <li><code>.times</code> repite un bloque varias veces.</li>
+              </ul>
+            </div>
+            <div class="tour-code">
+              <div class="window">
+                <div class="window-bar"><span class="file">precios.sph</span><span>colecciones</span></div>
+                <pre class="code-lines"><code><span class="ln"><span class="tok-k">let</span> precios = [<span class="tok-n">12</span>, <span class="tok-n">7</span>, <span class="tok-n">30</span>, <span class="tok-n">4</span>, <span class="tok-n">18</span>]</span>
+<span class="ln"></span>
+<span class="ln"><span class="tok-k">let</span> caros = precios</span>
+<span class="ln">    .<span class="tok-b">filter</span>(|p| p &gt;= <span class="tok-n">10</span>)</span>
+<span class="ln">    .<span class="tok-b">map</span>(|p| p * <span class="tok-n">2</span>)</span>
+<span class="ln"></span>
+<span class="ln"><span class="tok-b">say</span>(caros)</span>
+<span class="ln"><span class="tok-b">say</span>(<span class="tok-s">"Cuántos: <span class="tok-i">#{caros |&gt; len}</span>"</span>)</span>
+<span class="ln"><span class="tok-b">say</span>(<span class="tok-s">"Total: <span class="tok-i">#{caros.sum()}</span>"</span>)</span>
+<span class="ln"></span>
+<span class="ln"><span class="tok-n">3</span>.<span class="tok-b">times</span>(|i| <span class="tok-b">say</span>(<span class="tok-s">"vuelta <span class="tok-i">#{i + 1}</span>"</span>))</span></code></pre>
+                <div class="output-block"><pre><span class="tok-c"># salida</span>
+[24, 60, 36]
+Cuántos: 3
+Total: 120
+vuelta 1
+vuelta 2
+vuelta 3</pre></div>
+              </div>
+            </div>
           </article>
-          <article class="card">
-            <div class="icon" aria-hidden="true">🦀💎</div>
-            <h3>Estilo Rust + Ruby</h3>
-            <p>Interpolación limpia con <code>"Hola, #{nombre}!"</code>, métodos expresivos como <code>.times</code>, <code>.map</code> y <code>.filter</code>, y el operador pipeline <code>|&gt;</code> para leer datos de izquierda a derecha.</p>
+
+          <article class="tour-row">
+            <div class="tour-copy">
+              <p class="tour-num">03</p>
+              <h3>Errores que enseñan en español</h3>
+              <p>Si algo falla, Sapphire te dice qué pasó, en qué línea y columna, y marca el lugar exacto con <code>^</code>. El mismo mensaje incluye una sugerencia para arreglarlo.</p>
+              <ul>
+                <li>El mensaje está en español, no en inglés técnico.</li>
+                <li>Aquí el nombre <code>nombres</code> tiene una letra de más.</li>
+              </ul>
+            </div>
+            <div class="tour-code">
+              <div class="window diag-window">
+                <div class="window-bar"><span class="file">saludo.sph</span><span>diagnóstico</span></div>
+                <pre><span class="d-cmd"><span class="p">$</span> sapphire run saludo.sph</span>
+<span class="d-out">Hola, Alex</span>
+ <span class="d-err">RuntimeError: la variable 'nombres' no existe todavía (Sugerencia: créala primero con 'let nombres = ...')</span>
+<span class="d-loc">  --&gt; saludo.sph:3:20</span>
+<span class="d-loc">  |</span>
+<span class="d-loc">3 |</span> say("Bienvenido, #{<span class="d-err">nombres</span>}")
+<span class="d-loc">  |</span>                    <span class="d-caret">^</span></pre>
+              </div>
+            </div>
           </article>
-          <article class="card">
-            <div class="icon" aria-hidden="true">⚡</div>
-            <h3>Rápido y sin dependencias</h3>
-            <p>Compilado a un único binario nativo en Rust con <code>0</code> crates externos: se instala y corre en segundos en cualquier máquina.</p>
-          </article>
-          <article class="card">
-            <div class="icon" aria-hidden="true">🎓</div>
-            <h3>REPL con <code>:tutorial</code></h3>
-            <p>Abre la consola interactiva de Sapphire y escribe <code>:tutorial</code> para aprender paso a paso sin salir de la terminal.</p>
-          </article>
-          <article class="card">
-            <div class="icon" aria-hidden="true">🔓</div>
-            <h3>100% Open Source MIT</h3>
-            <p>Código abierto bajo licencia MIT: puedes usarlo, estudiarlo, modificarlo y compartirlo libremente. ¡Las contribuciones son bienvenidas!</p>
+
+          <article class="tour-row">
+            <div class="tour-copy">
+              <p class="tour-num">04</p>
+              <h3>Estructura cuando creces</h3>
+              <p>Cuando tus programas se hacen grandes, Sapphire tiene las herramientas de Rust: tipos propios, métodos, decisiones por casos y valores que pueden faltar o fallar.</p>
+              <ul>
+                <li><code>struct</code> e <code>impl</code> para datos y sus métodos.</li>
+                <li><code>enum</code> y <code>match</code> para elegir según el caso.</li>
+                <li><code>Option</code> y <code>Result</code> para valores ausentes o errores.</li>
+              </ul>
+            </div>
+            <div class="tour-code">
+              <div class="window">
+                <div class="window-bar"><span class="file">jugador.sph</span><span>estructuras</span></div>
+                <pre class="code-lines"><code><span class="ln"><span class="tok-k">struct</span> <span class="tok-t">Jugador</span> {</span>
+<span class="ln">    nombre: <span class="tok-t">String</span>,</span>
+<span class="ln">    vida: <span class="tok-t">Int</span>,</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="tok-k">impl</span> <span class="tok-t">Jugador</span> {</span>
+<span class="ln">    <span class="tok-k">fn</span> <span class="tok-f">esta_vivo</span>(self) -&gt; <span class="tok-t">Bool</span> {</span>
+<span class="ln">        self.vida &gt; <span class="tok-n">0</span></span>
+<span class="ln">    }</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="tok-k">enum</span> <span class="tok-t">Estado</span> {</span>
+<span class="ln">    Activo,</span>
+<span class="ln">    Derrotado,</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="tok-k">fn</span> <span class="tok-f">describir</span>(e: <span class="tok-t">Estado</span>) -&gt; <span class="tok-t">String</span> {</span>
+<span class="ln">    <span class="tok-k">match</span> e {</span>
+<span class="ln">        Estado::Activo =&gt; <span class="tok-s">"sigue en pie"</span>,</span>
+<span class="ln">        Estado::Derrotado =&gt; <span class="tok-s">"fuera de combate"</span>,</span>
+<span class="ln">    }</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="tok-k">let</span> kai = Jugador { nombre: <span class="tok-s">"Kai"</span>, vida: <span class="tok-n">20</span> }</span>
+<span class="ln"><span class="tok-b">say</span>(<span class="tok-s">"<span class="tok-i">#{kai.nombre}</span>: <span class="tok-i">#{describir(Estado::Activo)}</span>"</span>)</span></code></pre>
+                <div class="output-block"><pre><span class="tok-c"># salida</span>
+Kai: sigue en pie</pre></div>
+              </div>
+            </div>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="block" id="instalar">
-      <div class="container">
+    <section class="section" id="instalar">
+      <div class="wrap">
         <div class="section-head">
-          <div class="kicker">Empieza hoy</div>
-          <h2>Instalación en 3 pasos</h2>
-          <p>Solo necesitas <a href="https://rustup.rs/" target="_blank" rel="noopener">Rust / Cargo</a> instalado.</p>
+          <p class="label">Instalar</p>
+          <h2>Instalación y REPL</h2>
+          <p class="desc">Tres pasos. Solo necesitas <a href="https://rustup.rs/" target="_blank" rel="noopener" style="color:var(--accent-2)">Rust y Cargo</a> instalados en tu computadora.</p>
         </div>
-        <div class="steps">
-          <article class="card step">
-            <span class="step-num">1</span>
+        <ol class="steps">
+          <li class="step">
+            <span class="step-num">01 — Descargar</span>
             <h3>Descarga el código</h3>
-            <p>Clona el repositorio oficial de Sapphire desde GitHub.</p>
-            <div class="cmd"><code>git clone https://github.com/ghost-2424/sapphire-lang.git</code><button class="copy-btn" data-copy="git clone https://github.com/ghost-2424/sapphire-lang.git">Copiar</button></div>
-          </article>
-          <article class="card step">
-            <span class="step-num">2</span>
+            <p>Clona el repositorio de Sapphire desde GitHub.</p>
+            <div class="cmd"><code>git clone https://github.com/ghost-2424/sapphire-lang.git</code><button class="copy copy-btn" type="button" data-copy="git clone https://github.com/ghost-2424/sapphire-lang.git">Copiar</button></div>
+          </li>
+          <li class="step">
+            <span class="step-num">02 — Compilar</span>
             <h3>Compílalo</h3>
-            <p>Entra a la carpeta <code>sapphire-lang</code> y compila la versión optimizada.</p>
-            <div class="cmd"><code>cargo build --release</code><button class="copy-btn" data-copy="cargo build --release">Copiar</button></div>
-          </article>
-          <article class="card step">
-            <span class="step-num">3</span>
+            <p>Entra en la carpeta <code>sapphire-lang</code> y compila la versión optimizada.</p>
+            <div class="cmd"><code>cargo build --release</code><button class="copy copy-btn" type="button" data-copy="cargo build --release">Copiar</button></div>
+          </li>
+          <li class="step">
+            <span class="step-num">03 — Probar</span>
             <h3>Abre el REPL</h3>
-            <p>Inicia la consola interactiva y escribe <code>:tutorial</code> para empezar.</p>
-            <div class="cmd"><code>./target/release/sapphire repl</code><button class="copy-btn" data-copy="./target/release/sapphire repl">Copiar</button></div>
-          </article>
-        </div>
-        <p class="install-note">Para ejecutar un archivo usa <code>./target/release/sapphire run examples/principiante.sph</code></p>
+            <p>Inicia la consola interactiva y escribe <code>:tutorial</code> para aprender paso a paso.</p>
+            <div class="cmd"><code>./target/release/sapphire repl</code><button class="copy copy-btn" type="button" data-copy="./target/release/sapphire repl">Copiar</button></div>
+          </li>
+        </ol>
+        <p class="install-note">Para ejecutar un archivo: <code>./target/release/sapphire run examples/principiante.sph</code></p>
       </div>
     </section>
   </main>
 
-  <footer>
-    <div class="container foot">
+  <footer class="site-footer">
+    <div class="wrap foot">
       <div class="foot-brand">
-        <img src="./sapphire-logo.jpg" alt="Logo de Sapphire" width="40" height="40" />
+        <img src="./sapphire-logo.jpg" alt="Logo de Sapphire" width="26" height="26" />
         <div>
-          <strong>Sapphire (.sph)</strong>
+          <div class="name">Sapphire <span>0.1.0</span></div>
           <small>© 2026 Sapphire Contributors · Licencia MIT</small>
         </div>
       </div>
       <div class="foot-links">
-        <a href="https://github.com/ghost-2424/sapphire-lang" target="_blank" rel="noopener">Repositorio en GitHub</a>
-        <a href="https://github.com/ghost-2424/sapphire-lang/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Cómo contribuir</a>
-        <a href="https://github.com/ghost-2424/sapphire-lang/blob/main/LICENSE" target="_blank" rel="noopener">Licencia MIT</a>
+        <a href="https://github.com/ghost-2424/sapphire-lang" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/ghost-2424/sapphire-lang/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a>
+        <a href="https://github.com/ghost-2424/sapphire-lang/blob/main/LICENSE" target="_blank" rel="noopener">LICENSE</a>
       </div>
     </div>
   </footer>
@@ -1320,15 +1692,36 @@
     },
   };
 
+  const HERO_CODE = [
+    "// hello.sph — tu primer programa",
+    "let nombre = \"Alex\"",
+    "let numeros = [1, 2, 3, 4, 5]",
+    "",
+    "fn doble(x) {",
+    "    x * 2",
+    "}",
+    "",
+    "let grandes = numeros.map(doble).filter(|n| n > 4)",
+    "",
+    "say(\"¡Hola, #{nombre}!\")",
+    "say(\"Dobles mayores que 4: #{grandes}\")",
+    "say(\"Suma: #{grandes.sum()}\")",
+  ].join("\n");
+
   const editor = document.getElementById("editor");
   const gutter = document.getElementById("gutter");
+  const highlightEl = document.getElementById("highlight");
   const out = document.getElementById("console");
   const status = document.getElementById("status");
   const pgFile = document.getElementById("pgFile");
+  const paneFile = document.getElementById("paneFile");
   const lineCount = document.getElementById("lineCount");
   const tabs = Array.from(document.querySelectorAll(".tab"));
   const toast = document.getElementById("toast");
   let toastTimer = null;
+
+  const kbdHint = document.getElementById("kbdHint");
+  if (kbdHint && /Mac|iPhone|iPad/.test(navigator.platform || "")) kbdHint.textContent = "⌘↵";
 
   function showToast(msg) {
     toast.textContent = msg;
@@ -1337,43 +1730,157 @@
     toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
   }
 
+  function escapeHtml(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+  const KEYWORDS = new Set(["let", "mut", "fn", "if", "else", "return", "true", "false", "nil", "while", "for", "in", "break", "continue", "struct", "impl", "enum", "match"]);
+  const BUILTINS = new Set(["say", "puts", "print", "len", "map", "filter", "sum", "join", "times", "upper", "upcase", "lower", "trim", "split", "ask"]);
+
+  function highlightSapphire(src) {
+    let html = "";
+    let i = 0;
+    const n = src.length;
+    while (i < n) {
+      const ch = src[i];
+      if (ch === "/" && src[i + 1] === "/") {
+        let j = i;
+        while (j < n && src[j] !== "\n") j++;
+        html += '<span class="tok-c">' + escapeHtml(src.slice(i, j)) + "</span>";
+        i = j;
+        continue;
+      }
+      if (ch === '"') {
+        let j = i + 1;
+        let buf = "";
+        let closed = false;
+        while (j < n && src[j] !== "\n") {
+          if (src[j] === "\\" && j + 1 < n) { buf += src[j] + src[j + 1]; j += 2; continue; }
+          if (src[j] === '"') { closed = true; break; }
+          buf += src[j];
+          j++;
+        }
+        let inner = "";
+        let k = 0;
+        while (k < buf.length) {
+          if (buf[k] === "#" && buf[k + 1] === "{") {
+            let depth = 1, m = k + 2;
+            while (m < buf.length && depth > 0) { if (buf[m] === "{") depth++; else if (buf[m] === "}") depth--; m++; }
+            inner += '<span class="tok-i">' + escapeHtml(buf.slice(k, m)) + "</span>";
+            k = m;
+          } else {
+            let m = k;
+            while (m < buf.length && !(buf[m] === "#" && buf[m + 1] === "{")) m++;
+            inner += escapeHtml(buf.slice(k, m));
+            k = m;
+          }
+        }
+        html += '<span class="tok-s">"' + inner + (closed ? '"' : "") + "</span>";
+        i = closed ? j + 1 : j;
+        continue;
+      }
+      if (/[0-9]/.test(ch)) {
+        let j = i;
+        while (j < n && /[0-9_.]/.test(src[j])) j++;
+        html += '<span class="tok-n">' + escapeHtml(src.slice(i, j)) + "</span>";
+        i = j;
+        continue;
+      }
+      if (/[A-Za-z_áéíóúñÁÉÍÓÚÑ]/.test(ch)) {
+        let j = i;
+        while (j < n && /[A-Za-z0-9_áéíóúñÁÉÍÓÚÑ]/.test(src[j])) j++;
+        const word = src.slice(i, j);
+        let cls = "";
+        if (KEYWORDS.has(word)) cls = "tok-k";
+        else if (BUILTINS.has(word)) cls = "tok-b";
+        else {
+          let k = j;
+          while (k < n && src[k] === " ") k++;
+          if (src[k] === "(") cls = "tok-f";
+        }
+        html += cls ? '<span class="' + cls + '">' + escapeHtml(word) + "</span>" : escapeHtml(word);
+        i = j;
+        continue;
+      }
+      html += escapeHtml(ch);
+      i++;
+    }
+    if (src.endsWith("\n") || src === "") html += "\n";
+    return html;
+  }
+
+  function syncScroll() {
+    gutter.scrollTop = editor.scrollTop;
+    highlightEl.scrollTop = editor.scrollTop;
+    highlightEl.scrollLeft = editor.scrollLeft;
+  }
+
   function updateGutter() {
     const lines = editor.value.split("\n").length;
     let s = "";
     for (let i = 1; i <= lines; i++) s += i + "\n";
     gutter.textContent = s;
-    gutter.scrollTop = editor.scrollTop;
+    highlightEl.innerHTML = highlightSapphire(editor.value);
     lineCount.textContent = lines + (lines === 1 ? " línea" : " líneas");
+    syncScroll();
   }
 
-  function escapeHtml(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function formatMs(ms) {
+    if (ms < 0.1) return "<0.1 ms";
+    return ms.toFixed(1) + " ms";
+  }
+
+  function renderError(res) {
+    const info = res.errorInfo || {};
+    const lines = res.error.split("\n");
+    let head = lines[0];
+    let hint = "";
+    const hm = head.match(/^(.*?)\s*\(Sugerencia:\s*(.*)\)\s*$/);
+    if (hm) { head = hm[1]; hint = hm[2]; }
+    let html = '<span class="diag">';
+    html += '<span class="err-head">' + escapeHtml(head) + "</span>";
+    for (let i = 1; i < lines.length; i++) {
+      const ln = lines[i];
+      let cls = "err-loc";
+      if (/\^\s*$/.test(ln) && ln.indexOf("|") !== -1) cls = "err-caret";
+      else if (/^\s*\d+\s\|/.test(ln)) cls = "err-src";
+      html += '\n<span class="' + cls + '">' + escapeHtml(ln) + "</span>";
+    }
+    if (hint) html += '\n<span class="hint">Sugerencia: ' + escapeHtml(hint) + "</span>";
+    html += "</span>";
+    return html;
+  }
 
   function run() {
     const src = editor.value;
+    const t0 = performance.now();
     const res = window.SapphireMini.runSapphire(src);
+    const ms = performance.now() - t0;
     let html = "";
     if (res.output.length) html += escapeHtml(res.output.join("\n")) + "\n";
     if (res.ok) {
       if (!res.output.length) html += '<span class="meta">(el programa terminó sin mostrar nada; usa say(...) para imprimir)</span>\n';
-      html += '<span class="ok">✔ Ejecutado sin errores</span>';
-      status.textContent = "✔ Sin errores";
+      html += '<span class="ok">Proceso terminado sin errores</span>';
+      status.textContent = "Listo · " + formatMs(ms);
       status.className = "status ok";
     } else {
-      const errLines = res.error.split("\n");
-      html += '<span class="err">' + escapeHtml(errLines[0]) + "</span>";
-      if (errLines.length > 1) html += '\n<span class="hint">' + escapeHtml(errLines.slice(1).join("\n")) + "</span>";
-      status.textContent = "✖ Error en la línea " + res.errorInfo.line;
+      html += renderError(res);
+      status.textContent = "Error en línea " + res.errorInfo.line;
       status.className = "status err";
     }
     out.innerHTML = html;
-    out.scrollTop = out.scrollHeight;
+    out.scrollTop = 0;
+  }
+
+  function setFile(name) {
+    pgFile.textContent = name;
+    paneFile.textContent = name;
   }
 
   function loadExample(key, andRun) {
     const ex = EXAMPLES[key];
     if (!ex) return;
     editor.value = ex.code;
-    pgFile.textContent = ex.file;
+    editor.scrollTop = 0;
+    setFile(ex.file);
     tabs.forEach((t) => t.setAttribute("aria-selected", t.dataset.example === key ? "true" : "false"));
     updateGutter();
     if (andRun) run();
@@ -1382,7 +1889,7 @@
   tabs.forEach((t) => t.addEventListener("click", () => loadExample(t.dataset.example, true)));
   document.getElementById("runBtn").addEventListener("click", run);
   document.getElementById("clearBtn").addEventListener("click", () => {
-    out.innerHTML = '<span class="meta">Consola limpia. Presiona Ejecutar ▶ para correr tu código.</span>';
+    out.innerHTML = '<span class="meta">Consola limpia. Presiona Ejecutar para correr tu código.</span>';
     status.textContent = "Listo";
     status.className = "status";
   });
@@ -1401,16 +1908,28 @@
   }
 
   document.getElementById("copyBtn").addEventListener("click", async () => {
-    showToast((await copyText(editor.value)) ? "Código copiado 📋" : "No se pudo copiar; selecciona el código y usa Ctrl+C");
+    showToast((await copyText(editor.value)) ? "Código copiado" : "No se pudo copiar; selecciona el código y usa Ctrl+C");
   });
   document.querySelectorAll(".copy-btn").forEach((b) => b.addEventListener("click", async () => {
     const ok = await copyText(b.dataset.copy);
-    b.textContent = ok ? "¡Copiado!" : "Copia manual";
-    setTimeout(() => (b.textContent = "Copiar"), 1500);
+    const label = b.querySelector("span");
+    if (label) { label.textContent = ok ? "Copiado" : "Copia manual"; setTimeout(() => (label.textContent = "Copiar"), 1500); }
+    else { b.textContent = ok ? "Copiado" : "Copia manual"; setTimeout(() => (b.textContent = "Copiar"), 1500); }
+    if (ok) showToast("Comando copiado");
   }));
 
+  const tryHero = document.getElementById("tryHero");
+  if (tryHero) tryHero.addEventListener("click", () => {
+    editor.value = HERO_CODE;
+    setFile("hello.sph");
+    tabs.forEach((t) => t.setAttribute("aria-selected", "false"));
+    updateGutter();
+    run();
+    document.getElementById("playground").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
   editor.addEventListener("input", updateGutter);
-  editor.addEventListener("scroll", () => { gutter.scrollTop = editor.scrollTop; });
+  editor.addEventListener("scroll", syncScroll);
   editor.addEventListener("keydown", (ev) => {
     if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") { ev.preventDefault(); run(); return; }
     if (ev.key === "Tab") {
@@ -1424,11 +1943,14 @@
 
   const menuToggle = document.getElementById("menuToggle");
   const navLinks = document.getElementById("navLinks");
-  menuToggle.addEventListener("click", () => {
-    const open = navLinks.classList.toggle("open");
+  function setMenu(open) {
+    navLinks.classList.toggle("open", open);
     menuToggle.setAttribute("aria-expanded", open ? "true" : "false");
-  });
-  navLinks.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => { navLinks.classList.remove("open"); menuToggle.setAttribute("aria-expanded", "false"); }));
+    menuToggle.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+  }
+  menuToggle.addEventListener("click", () => setMenu(!navLinks.classList.contains("open")));
+  navLinks.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") setMenu(false); });
 
   loadExample("principiante", true);
 })();

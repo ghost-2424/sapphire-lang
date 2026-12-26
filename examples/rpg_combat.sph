@@ -1,0 +1,88 @@
+// Ejemplo estilo Rust + Ruby: structs, impl, enums, Result/Option, match y '?'
+
+struct Player {
+    name: String,
+    hp: Int,
+    max_hp: Int,
+}
+
+enum Status {
+    Active,
+    Poisoned(Int),
+    Defeated,
+}
+
+impl Player {
+    fn new(name: String, max_hp: Int) -> Player {
+        Player { name: name, hp: max_hp, max_hp: max_hp }
+    }
+
+    fn heal(self, amount: Int) -> Result<Player, String> {
+        if amount <= 0 {
+            return Err("La curación debe ser mayor que 0")
+        }
+        let next_hp = if self.hp + amount > self.max_hp {
+            self.max_hp
+        } else {
+            self.hp + amount
+        }
+        Ok(Player { name: self.name, hp: next_hp, max_hp: self.max_hp })
+    }
+
+    fn damage(self, amount: Int) -> Player {
+        let next_hp = if self.hp - amount < 0 { 0 } else { self.hp - amount }
+        Player { name: self.name, hp: next_hp, max_hp: self.max_hp }
+    }
+
+    fn status(self) -> Status {
+        if self.hp == 0 {
+            Status::Defeated
+        } else if self.hp < 30 {
+            Status::Poisoned(5)
+        } else {
+            Status::Active
+        }
+    }
+}
+
+fn describe_status(st: Status) -> String {
+    match st {
+        Status::Active => "Listo para combatir",
+        Status::Poisoned(dmg) => "Herido (veneno -#{dmg} HP/turno)",
+        Status::Defeated => "Derrotado",
+    }
+}
+
+// Propagación temprana con '?' sobre Result
+fn apply_double_potion(p: Player, amount: Int) -> Result<Player, String> {
+    let p1 = p.heal(amount)?
+    let p2 = p1.heal(amount)?
+    Ok(p2)
+}
+
+let kai = Player::new("Kai", 100).damage(80)
+say("#{kai.name} tiene #{kai.hp}/#{kai.max_hp} HP -> #{describe_status(kai.status())}")
+
+match apply_double_potion(kai, 25) {
+    Ok(healed) => say("Tras 2 pociones: #{healed.name} tiene #{healed.hp} HP (#{describe_status(healed.status())})"),
+    Err(msg) => say("Error al curar: #{msg}"),
+}
+
+match kai.heal(-10) {
+    Ok(_) => assert(false, "No debía curar con número negativo"),
+    Err(msg) => say("Validación correcta: #{msg}"),
+}
+
+// Colección de héroes con métodos estilo Ruby
+let party = [
+    Player::new("Kai", 100).damage(30),
+    Player::new("Luna", 80).damage(80),
+    Player::new("Rex", 120).damage(10),
+]
+
+let vivos = party
+    .filter(|p| p.hp > 0)
+    .map(|p| "#{p.name}(#{p.hp} HP)")
+
+say("Héroes en pie: #{vivos.join(", ")}")
+assert(vivos.len() == 2, "Deben quedar 2 héroes en pie")

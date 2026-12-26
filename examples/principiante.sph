@@ -1,0 +1,51 @@
+// ============================================================
+// Bienvenido a Sapphire (.sph) — Tu primer programa paso a paso
+// ============================================================
+// Las líneas que empiezan con "//" son comentarios: la computadora
+// las ignora, pero te ayudan a entender qué hace cada parte.
+
+// 1. Guardar información en una caja (variable) con "let"
+//    Por defecto no cambia por accidente, así evitas errores.
+let nombre = "Janiel"
+let lenguaje = "Sapphire"
+
+// 2. Mostrar mensajes en pantalla con "say" (también existe "puts")
+//    Lo que pongas dentro de #{...} se reemplaza por su valor real.
+say("¡Hola #{nombre}! Estás programando en #{lenguaje}.")
+
+// 3. Si un valor sí va a cambiar, escribe "let mut" (mutable)
+let mut monedas = 10
+say("Empiezas con #{monedas} monedas.")
+
+monedas = monedas + 5
+say("Encontraste 5 más. Ahora tienes #{monedas} monedas.")
+
+// 4. Tomar decisiones con "if" (si) y "else" (si no)
+if monedas >= 15 {
+    say("¡Genial! Ya te alcanza para comprar una poción.")
+} else {
+    say("Todavía necesitas juntar un poco más.")
+}
+
+// 5. Repetir una acción fácilmente con ".times"
+say("Cuenta regresiva:")
+3.times(|i| say("  Paso #{i + 1}"))
+
+// 6. Crear tu propia acción reutilizable (función) con "fn"
+//    No necesitas escribir tipos si no quieres.
+fn saludar(persona) {
+    "¡Qué bueno verte, #{persona}!"
+}
+
+say(saludar("Sofía"))
+say(saludar("Carlos"))
+
+// 7. Trabajar con listas de forma súper limpia
+let numeros = [1, 2, 3, 4, 5]
+let dobles = numeros.map(|n| n * 2)
+let grandes = dobles.filter(|n| n > 5)
+
+say("Originales: #{numeros}")
+say("Al doble:   #{dobles}")
+say("Mayores a 5: #{grandes}")
+say("Suma total: #{grandes.sum()}")

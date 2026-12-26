@@ -1,0 +1,33 @@
+// Ejemplo básico de Sapphire: interpolación, mutabilidad, funciones y Ruby-style
+
+let app = "Sapphire"
+let version = 0.1
+say("=== #{app} v#{version} ===")
+
+// Funciones con y sin tipos opcionales
+fn doble(x) {
+    x * 2
+}
+
+fn sumar(a: Int, b: Int) -> Int {
+    a + b
+}
+
+let mut total = 0
+5.times(|i| {
+    let valor = doble(i + 1)
+    total += valor
+    puts("Iteración #{i + 1}: doble = #{valor}, acumulado = #{total}")
+})
+
+// Operador pipe |> y métodos encadenables
+let frase = "  hola mundo desde sapphire  "
+let limpia = frase.trim().upper()
+let palabras = limpia.split(" ")
+
+puts("Frase: #{limpia}")
+puts("Cantidad de palabras (con pipe): #{palabras |> len}")
+puts("Suma de prueba: #{sumar(20, 22)}")
+
+assert(total == 30, "El acumulado debía ser 30")
+assert(sumar(20, 22) == 42, "20 + 22 debe ser 42")

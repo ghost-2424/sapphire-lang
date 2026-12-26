@@ -3,7 +3,7 @@ name = "sapphire"
 version = "0.1.0"
 edition = "2021"
 description = "Sapphire (.sph) — lenguaje de programación que combina seguridad estilo Rust con expresividad estilo Ruby"
-authors = ["Janiel Febles"]
+authors = ["Sapphire Contributors"]
 
 [[bin]]
 name = "sapphire"

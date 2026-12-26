@@ -48,7 +48,7 @@ Sapphire fue diseñado con una misión clara: **que programar se sienta natural 
 
 ```sapphire
 // Tu primer programa en Sapphire (examples/principiante.sph)
-let nombre = "Janiel"
+let nombre = "Alex"
 say("¡Hola, #{nombre}! Bienvenido a Sapphire 💎")
 
 let numeros = [1, 2, 3, 4, 5]

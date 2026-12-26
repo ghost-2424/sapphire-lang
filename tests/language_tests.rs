@@ -130,12 +130,12 @@ res
 #[test]
 fn test_say_and_interpolation_output() {
     let src = r#"
-let nombre = "Janiel"
+let nombre = "Alex"
 say("Hola #{nombre}!")
 puts("2 + 2 = #{2 + 2}")
 "#;
     let (_, out) = run_source_captured(src).expect("should capture output");
-    assert_eq!(out, "Hola Janiel!
+    assert_eq!(out, "Hola Alex!
 2 + 2 = 4
 ");
 }
@@ -165,7 +165,7 @@ fn test_error_diagnostics_line_and_column() {
 fn test_all_example_files_run_cleanly() {
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let examples = [
-        ("principiante.sph", "¡Hola Janiel!"),
+        ("principiante.sph", "¡Hola Alex!"),
         ("hello.sph", "=== Sapphire v0.1 ==="),
         ("rpg_combat.sph", "Héroes en pie: Kai(70 HP), Rex(110 HP)"),
         ("algorithms.sph", "¡Todas las verificaciones de algoritmos pasaron!"),

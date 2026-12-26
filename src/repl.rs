@@ -140,7 +140,7 @@ fn print_tutorial() {
         "=== Mini-tutorial de Sapphire (copia y prueba cada ejemplo) ===
 
 1) Imprimir texto y guardar un dato:
-   let nombre = \"Janiel\"
+   let nombre = \"Alex\"
    say(\"Hola #{nombre}, ¡bienvenido a Sapphire!\")
 
 2) Cambiar un valor (usa 'let mut'):

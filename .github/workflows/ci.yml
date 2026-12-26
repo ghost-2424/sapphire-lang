@@ -1,0 +1,24 @@
+name: Sapphire CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run tests
+        run: cargo test --verbose
+      - name: Build release binary
+        run: cargo build --release
+      - name: Run example programs
+        run: |
+          ./target/release/sapphire run examples/principiante.sph
+          ./target/release/sapphire run examples/hello.sph
+          ./target/release/sapphire run examples/rpg_combat.sph
+          ./target/release/sapphire run examples/algorithms.sph

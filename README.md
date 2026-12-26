@@ -16,6 +16,10 @@
   <img src="https://img.shields.io/badge/dependencies-0-brightgreen.svg" alt="Zero Dependencies" />
 </p>
 
+<p align="center">
+  🌐 <a href="https://ghost-2424.github.io/sapphire-lang/"><strong>Probar Sapphire en vivo en el Playground Web</strong></a>
+</p>
+
 ---
 
 ## ¿Por qué Sapphire? — Ventajas del lenguaje
@@ -93,7 +97,7 @@ match estado {
 Necesitas [Rust / Cargo](https://rustup.rs/) instalado:
 
 ```bash
-git clone https://github.com/janiel2424/sapphire-lang.git
+git clone https://github.com/ghost-2424/sapphire-lang.git
 cd sapphire-lang
 cargo build --release
 ```
